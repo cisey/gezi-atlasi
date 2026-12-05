@@ -655,9 +655,12 @@
     const myVote = state.votes[place.id] || "";
     const locText = place.district ? `${place.city} / ${place.district}` : place.city;
 
+    const DEPREM_YUMUSAK = ["Kahramanmaraş", "Adıyaman", "Gaziantep", "Osmaniye"];
     const hatayWarn =
       place.city === "Hatay"
         ? `<div class="hatay-warning">⚠️ Şubat 2023 depremlerinden sonra bu bölgede birçok tarihi yapı hasar gördü veya kapalı. Gitmeden önce güncel durumu kontrol edin.</div>`
+        : DEPREM_YUMUSAK.includes(place.city)
+        ? `<div class="hatay-warning">⚠️ Bu bölge Şubat 2023 depremlerinden etkilendi; bazı tarihi yapılar hasarlı veya kapalı olabilir. Gitmeden önce güncel durumu kontrol edin.</div>`
         : "";
 
     const hiddenNote =
@@ -792,8 +795,19 @@
   }
 
   function upsertFriend(friendData) {
-    const foldedNew = foldTr(friendData.n);
-    const idx = state.friends.findIndex((f) => foldTr(f.n) === foldedNew);
+    let idx = state.friends.findIndex((f) => foldTr(f.n) === foldTr(friendData.n));
+    if (idx !== -1) {
+      const guncelle = window.confirm(
+        `"${friendData.n}" adlı biri zaten listede.\n\nTamam: o kişinin seçimlerini güncelle.\nİptal: farklı bir kişi olarak ekle (adın yanına (2) eklenir).`
+      );
+      if (!guncelle) {
+        const base = friendData.n;
+        let k = 2;
+        while (state.friends.some((f) => foldTr(f.n) === foldTr(`${base} (${k})`))) k++;
+        friendData.n = `${base} (${k})`;
+        idx = -1;
+      }
+    }
     if (idx !== -1) {
       state.friends[idx] = friendData;
     } else {
@@ -813,7 +827,7 @@
     } else {
       badge.classList.add("hidden");
     }
-    document.getElementById("totalPeopleCount").textContent = 1 + count;
+    document.getElementById("totalPeopleCount").textContent = count;
 
     const ortakOpt = document.querySelector('#planSource option[value="ortak"]');
     ortakOpt.disabled = count === 0;
