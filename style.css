@@ -197,6 +197,12 @@ html, body {
   display: flex;
 }
 
+/* Uzun listede üstteki çubuklar (arama, ⭐/🤔/✖ düğmeleri) sıkışıp
+   birbirinin altına girmesin: içerik kayar, çubuklar küçülmez. */
+.tab-panel > * {
+  flex-shrink: 0;
+}
+
 /* Düğmeler ve Girdiler */
 .btn {
   min-height: 44px;
