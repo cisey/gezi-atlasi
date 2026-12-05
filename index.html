@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <title>Güneydoğu Gezi Planlayıcı</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./vendor/leaflet.css">
+  <link rel="stylesheet" href="./vendor/MarkerCluster.css">
+  <link rel="stylesheet" href="./vendor/MarkerCluster.Default.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Ana Panel (Masaüstünde sol sütun, mobilde alttan açılan çekmece) -->
+    <aside id="panel" class="panel" aria-label="Gezi listesi ve planlama">
+      <div id="sheetHandle" class="sheet-handle" role="button" tabindex="0" aria-label="Çekmeceyi aç veya küçült">
+        <span class="sheet-handle-bar"></span>
+        <span id="sheetSummaryText" class="sheet-summary-text">Yükleniyor...</span>
+      </div>
+
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand">
+            <span class="brand-icon" aria-hidden="true">🗺️</span>
+            <div>
+              <h1 class="brand-title">Güneydoğu Gezi</h1>
+              <p id="userBadgeWrap" class="brand-sub">
+                <button id="editNameBtn" type="button" class="link-btn" title="Adını değiştir">
+                  👤 <span id="userNameDisplay">Gezgin</span>
+                </button>
+              </p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button id="shareBtn" type="button" class="btn btn-primary btn-sm" title="Seçimlerimi paylaş">
+              📤 Paylaş
+            </button>
+            <button id="importBtn" type="button" class="btn btn-outline btn-sm" title="Arkadaş kodu ekle">
+              👥 Ekle
+            </button>
+          </div>
+        </div>
+
+        <nav class="tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="kesfet" role="tab" aria-selected="true">
+            Keşfet <span id="countBadge" class="badge">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="ortak" role="tab" aria-selected="false">
+            Birlikte <span id="friendsBadge" class="badge hidden">0</span>
+          </button>
+          <button type="button" class="tab-btn" data-tab="plan" role="tab" aria-selected="false">
+            Plan &amp; Aktar
+          </button>
+        </nav>
+      </header>
+
+      <!-- SEKME 1: KEŞFET -->
+      <section id="tab-kesfet" class="tab-panel active">
+        <div class="search-bar-row">
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="searchInput" type="search" placeholder="Yer adı ara (ör. gobekli, zeugma)..." autocomplete="off">
+            <button id="clearSearchBtn" type="button" class="icon-clear hidden" aria-label="Aramayı temizle">✕</button>
+          </div>
+          <button id="toggleFiltersBtn" type="button" class="btn btn-outline filter-toggle-btn">
+            🎛️ Süz <span id="activeFilterBadge" class="badge hidden">0</span>
+          </button>
+        </div>
+
+        <!-- Hızlı durum ve konum çubuğu -->
+        <div class="quick-bar">
+          <div class="status-pills" role="group" aria-label="Durum süzgeci">
+            <button type="button" class="pill active" data-status="all">Hepsi</button>
+            <button type="button" class="pill" data-status="new">Yeni</button>
+            <button type="button" class="pill" data-status="g">⭐ <span id="cntG">0</span></button>
+            <button type="button" class="pill" data-status="b">🤔 <span id="cntB">0</span></button>
+            <button type="button" class="pill" data-status="x">✖ <span id="cntX">0</span></button>
+          </div>
+        </div>
+
+        <!-- Yakınımda çubuğu -->
+        <div class="nearby-bar">
+          <button id="nearbyBtn" type="button" class="btn btn-outline btn-sm">
+            📍 Bana yakın
+          </button>
+          <select id="radiusSelect" class="select-sm hidden" aria-label="Mesafe sınırı">
+            <option value="0">Tüm mesafeler</option>
+            <option value="5">5 km içinde</option>
+            <option value="15">15 km içinde</option>
+            <option value="30" selected>30 km içinde</option>
+            <option value="60">60 km içinde</option>
+          </select>
+          <button id="clearNearbyBtn" type="button" class="btn btn-ghost btn-sm hidden">Konumu kapat</button>
+          <span id="nearbyMsg" class="nearby-msg"></span>
+        </div>
+
+        <!-- Genişletilebilir Süzgeç Çekmecesi -->
+        <div id="filtersDrawer" class="filters-drawer hidden">
+          <div class="filters-header">
+            <strong>Süzgeçler</strong>
+            <button id="resetFiltersBtn" type="button" class="link-btn">Temizle</button>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">İl</label>
+            <div id="cityChips" class="chip-grid"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">İlçe <span class="muted-hint">(seçilen illere göre)</span></label>
+            <div id="districtChips" class="chip-grid chip-grid-scroll"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Kategori Grubu</label>
+            <div id="groupChips" class="chip-grid"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Tür</label>
+            <div id="typeChips" class="chip-grid chip-grid-scroll"></div>
+          </div>
+
+          <div class="filter-group">
+            <label class="filter-label">Ziyaret Süresi</label>
+            <div id="durationChips" class="chip-grid">
+              <button type="button" class="chip" data-dur="kisa">Kısa (≤25 dk) <span class="chip-cnt" data-dur-cnt="kisa">0</span></button>
+              <button type="button" class="chip" data-dur="orta">Orta (26–75 dk) <span class="chip-cnt" data-dur-cnt="orta">0</span></button>
+              <button type="button" class="chip" data-dur="uzun">Uzun (&gt;75 dk) <span class="chip-cnt" data-dur-cnt="uzun">0</span></button>
+            </div>
+          </div>
+
+          <div id="togetherFiltersGroup" class="filter-group hidden">
+            <label class="filter-label">Birlikte Süzgeci</label>
+            <div class="chip-grid">
+              <button type="button" class="chip" data-together="all_star">Herkesin ⭐ verdikleri</button>
+              <button type="button" class="chip" data-together="min2_star">En az 2 kişi ⭐</button>
+              <button type="button" class="chip" data-together="no_x">Kimsenin ✖ vermediği</button>
+            </div>
+          </div>
+
+          <details class="filter-details">
+            <summary>Dönem <span class="muted-hint">(çoğu tahmini)</span></summary>
+            <div id="periodChips" class="chip-grid" style="margin-top:8px;"></div>
+          </details>
+
+          <div class="filter-switches">
+            <label class="switch-row">
+              <input id="showUnimportantMounds" type="checkbox">
+              <span>Önemsiz höyük ve tepeleri de göster</span>
+            </label>
+            <label class="switch-row">
+              <input id="showHiddenRecords" type="checkbox">
+              <span>Gizlenen kayıtları göster</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="list-meta-bar">
+          <span id="listSummary">0 yer gösteriliyor</span>
+          <button id="clearFiltersInlineBtn" type="button" class="link-btn hidden">Süzgeçleri temizle</button>
+        </div>
+
+        <ul id="placeList" class="place-list"></ul>
+      </section>
+
+      <!-- SEKME 2: BİRLİKTE / ORTAK LİSTE -->
+      <section id="tab-ortak" class="tab-panel">
+        <div class="friends-card">
+          <div class="friends-card-head">
+            <strong>Arkadaşlar (<span id="totalPeopleCount">1</span> kişi)</strong>
+            <button id="importBtnInline" type="button" class="btn btn-outline btn-sm">+ Arkadaş Ekle</button>
+          </div>
+          <div id="friendsList" class="friends-list">
+            <p class="empty-hint">Henüz arkadaş eklenmedi. Seçimlerini paylaş veya arkadaşından gelen kodu ekle.</p>
+          </div>
+        </div>
+
+        <div id="ortakControls" class="ortak-controls hidden">
+          <label class="switch-row">
+            <input id="excludeAnyX" type="checkbox" checked>
+            <span>Herhangi birinin ✖ verdiği yerleri çıkar</span>
+          </label>
+          <div class="ortak-actions">
+            <button id="ortakToPlanBtn" type="button" class="btn btn-primary btn-sm">🗓️ Ortak Listeyi Planla</button>
+          </div>
+        </div>
+
+        <ul id="ortakList" class="place-list"></ul>
+      </section>
+
+      <!-- SEKME 3: PLAN VE DIŞA AKTAR -->
+      <section id="tab-plan" class="tab-panel">
+        <div class="plan-settings-card">
+          <div class="plan-row">
+            <label for="planSource">Kaynak:</label>
+            <select id="planSource" class="select-md">
+              <option value="mine">Benim ⭐ seçimlerim</option>
+              <option value="ortak" disabled>Ortak liste (arkadaş ekleyince)</option>
+            </select>
+          </div>
+          <div class="plan-row-2">
+            <div>
+              <label for="planDays">Gün sayısı</label>
+              <input id="planDays" type="number" min="1" max="30" value="3" class="input-md">
+            </div>
+            <div>
+              <label for="planHours">Günlük saat</label>
+              <input id="planHours" type="number" min="1" max="16" value="9" class="input-md">
+            </div>
+          </div>
+          <p class="plan-note">
+            ℹ️ Sıralama kuş uçuşu mesafeye göredir, gerçek sürüş süresi hesaplanmaz. Fırat gibi geçişlerde yol uzayabilir.
+          </p>
+        </div>
+
+        <div class="export-bar">
+          <button id="exportKmlBtn" type="button" class="btn btn-outline btn-sm">📍 KML İndir</button>
+          <button id="exportCsvBtn" type="button" class="btn btn-outline btn-sm">📊 CSV İndir</button>
+          <button id="copyTextBtn" type="button" class="btn btn-outline btn-sm">📋 Metin Kopyala</button>
+        </div>
+
+        <div id="planContent" class="plan-content"></div>
+      </section>
+
+      <footer class="app-footer">
+        Veri kaynağı kahvetabela.com, Wikidata ve Vikipedi. Kişisel kullanım içindir.
+      </footer>
+    </aside>
+
+    <!-- Harita Alanı -->
+    <main class="map-wrap">
+      <div id="map" class="map"></div>
+      <div class="offline-tile-note">
+        Çevrimdışı modda harita karoları yüklenmeyebilir.
+      </div>
+    </main>
+  </div>
+
+  <!-- Yer Kartı Modal / Alt Çekmece -->
+  <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-backdrop" data-close="detailModal"></div>
+    <div class="modal-card detail-card">
+      <button type="button" class="modal-close" data-close="detailModal" aria-label="Kapat">✕</button>
+      <div id="detailBody"></div>
+    </div>
+  </div>
+
+  <!-- Paylaşım Modalı -->
+  <div id="shareModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-backdrop" data-close="shareModal"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="shareModal" aria-label="Kapat">✕</button>
+      <h2 id="shareTitle" class="modal-title">Seçimlerimi Paylaş</h2>
+      <p class="modal-desc">Bu bağlantıyı veya kodu arkadaşlarına gönder. Açtıklarında senin seçimlerini kendi listelerine ekleyebilirler.</p>
+      <div class="share-stats" id="shareStats"></div>
+      <label class="field-label">Paylaşım Bağlantısı</label>
+      <textarea id="shareLinkBox" class="code-box" rows="3" readonly></textarea>
+      <div class="modal-btn-row">
+        <button id="nativeShareBtn" type="button" class="btn btn-primary hidden">📤 Paylaş</button>
+        <button id="copyLinkBtn" type="button" class="btn btn-primary">🔗 Bağlantıyı Kopyala</button>
+        <button id="copyCodeBtn" type="button" class="btn btn-outline">📋 Sadece Kodu Kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- İçe Aktarma Modalı -->
+  <div id="importModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="modal-backdrop" data-close="importModal"></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close="importModal" aria-label="Kapat">✕</button>
+      <h2 id="importTitle" class="modal-title">Arkadaş Seçimlerini Ekle</h2>
+      <p class="modal-desc">Arkadaşından gelen paylaşım kodunu veya <code>#k=...</code> bağlantısını aşağıya yapıştır.</p>
+      <textarea id="importInput" class="code-box" rows="3" placeholder="Kodu veya bağlantıyı buraya yapıştır..."></textarea>
+      <p id="importError" class="error-text hidden"></p>
+      <div class="modal-btn-row">
+        <button id="importConfirmBtn" type="button" class="btn btn-primary">İçe Aktar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- İsim Sorma Modalı -->
+  <div id="nameModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nameTitle">
+    <div class="modal-backdrop" data-close="nameModal"></div>
+    <div class="modal-card">
+      <h2 id="nameTitle" class="modal-title">Merhaba! Adın ne?</h2>
+      <p class="modal-desc">Seçimlerini arkadaşlarınla paylaştığında bu ad görünecek. İstediğin zaman değiştirebilirsin.</p>
+      <input id="nameInput" type="text" class="input-full" placeholder="Örn. Cihan" maxlength="32">
+      <div class="modal-btn-row">
+        <button id="saveNameBtn" type="button" class="btn btn-primary">Kaydet</button>
+        <button id="skipNameBtn" type="button" class="btn btn-ghost">Şimdilik Geç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Bildirimi -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/leaflet.js"></script>
+  <script src="./vendor/leaflet.markercluster.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
