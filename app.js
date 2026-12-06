@@ -1631,7 +1631,10 @@ ${folders}
     btn.addEventListener("click", () => {
       const p = document.getElementById("kumePanel");
       p.classList.toggle("hidden");
-      if (!p.classList.contains("hidden")) kumeListele();
+      if (!p.classList.contains("hidden")) {
+        kumeListele();
+        p.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
     document.getElementById("kumeSearch").addEventListener("input", kumeListele);
     document.getElementById("kumeClearBtn").addEventListener("click", () => kumeKapat(true));
