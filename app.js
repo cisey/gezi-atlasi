@@ -464,6 +464,9 @@
       btn.classList.toggle("active", state.filters.durations.has(key));
       btn.querySelector("[data-dur-cnt]").textContent = durCounts[key] || 0;
     });
+    document.querySelectorAll("#quickDur .pill").forEach((b) => {
+      b.classList.toggle("active", state.filters.durations.has(b.dataset.qdur));
+    });
 
     // Dönemler
     const periodCounts = new Map();
@@ -788,7 +791,7 @@
       nativeBtn.onclick = async () => {
         try {
           await navigator.share({
-            title: "Güneydoğu Gezi Seçimlerim",
+            title: "Türkiye Gezi Seçimlerim",
             text: `${state.userName || "Gezgin"} gezi seçimlerini paylaştı:`,
             url: link,
           });
@@ -1127,7 +1130,7 @@ ${placemarks}
     const kml = `<?xml version="1.0" encoding="UTF-8"?>
 <kml xmlns="http://www.opengis.net/kml/2.2">
   <Document>
-    <name>Güneydoğu Gezi Planı</name>
+    <name>Türkiye Gezi Planı</name>
 ${folders}
   </Document>
 </kml>`;
@@ -1326,7 +1329,7 @@ ${folders}
     const clearNearbyBtn = document.getElementById("clearNearbyBtn");
     const nearbyMsg = document.getElementById("nearbyMsg");
 
-    nearbyBtn.addEventListener("click", () => {
+    function startNearby(silent) {
       if (!navigator.geolocation) {
         nearbyMsg.textContent = "Tarayıcı konum özelliğini desteklemiyor.";
         return;
@@ -1337,10 +1340,31 @@ ${folders}
           state.nearby.active = true;
           state.nearby.lat = pos.coords.latitude;
           state.nearby.lon = pos.coords.longitude;
-          state.nearby.radiusKm = parseInt(radiusSelect.value, 10) || 0;
+          const istenen = parseInt(radiusSelect.value, 10) || 0;
+          // Seçili yarıçapta hiç yer yoksa: 60 km, o da boşsa tüm Türkiye (yakından uzağa)
+          const sayi = (km) => {
+            state.nearby.radiusKm = km;
+            return state.places.filter((p) => matchesBaseFilters(p)).length;
+          };
+          const adaylar =
+            istenen === 0 ? [0] : [istenen, 60, 0].filter((c, n, arr) => arr.indexOf(c) === n && (c === 0 || c >= istenen));
+          let secilen = adaylar[adaylar.length - 1];
+          for (const c of adaylar) {
+            if (sayi(c) > 0) {
+              secilen = c;
+              break;
+            }
+          }
+          state.nearby.radiusKm = secilen;
+          radiusSelect.value = String(secilen);
           radiusSelect.classList.remove("hidden");
           clearNearbyBtn.classList.remove("hidden");
-          nearbyMsg.textContent = "Uzaklığa göre sıralandı.";
+          nearbyMsg.textContent =
+            secilen === istenen
+              ? "Uzaklığa göre sıralandı."
+              : secilen === 0
+              ? "Yakında yer çıkmadı; tüm Türkiye yakından uzağa sıralandı."
+              : `Yakında yer çıkmadı; ${secilen} km'ye genişletildi.`;
           if (map) {
             if (userLocMarker) map.removeLayer(userLocMarker);
             userLocMarker = L.circleMarker([state.nearby.lat, state.nearby.lon], {
@@ -1349,15 +1373,44 @@ ${folders}
               fillColor: "#14b8a6",
               fillOpacity: 0.9,
             }).addTo(map);
-            map.setView([state.nearby.lat, state.nearby.lon], 10);
+            map.setView([state.nearby.lat, state.nearby.lon], secilen === 0 ? 8 : 10);
           }
           applyFiltersAndRender();
         },
         () => {
-          nearbyMsg.textContent = "Konum izni verilmedi. Tüm yerler normal sırada gösteriliyor.";
+          nearbyMsg.textContent = silent ? "" : "Konum izni verilmedi. Tüm yerler normal sırada gösteriliyor.";
         },
         { enableHighAccuracy: false, timeout: 8000 }
       );
+    }
+    nearbyBtn.addEventListener("click", () => startNearby(false));
+    state.startNearby = startNearby;
+
+    // Konum izni daha önce verildiyse site açılınca kendiliğinden yakındakileri göstersin
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions
+          .query({ name: "geolocation" })
+          .then((r) => {
+            if (r.state === "granted") {
+              state.nearbyAutoWanted = true;
+              if (state.places.length > 0) startNearby(true); // veri zaten yüklendiyse hemen, değilse init sonrası
+            }
+          })
+          .catch(() => {});
+      }
+    } catch (e) {
+      /* sessizce geç */
+    }
+
+    // Süre kısayolları (Kısa mola / ~1 saat / Yarım gün)
+    document.querySelectorAll("#quickDur .pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.qdur;
+        if (state.filters.durations.has(k)) state.filters.durations.delete(k);
+        else state.filters.durations.add(k);
+        applyFiltersAndRender();
+      });
     });
 
     radiusSelect.addEventListener("change", () => {
@@ -1476,6 +1529,7 @@ ${folders}
       }
       applyFiltersAndRender();
       handleIncomingHash();
+      if (state.nearbyAutoWanted && state.startNearby) state.startNearby(true);
     } catch (err) {
       document.getElementById("listSummary").textContent = "Veri yüklenirken hata oluştu.";
       showToast("yerler.json yüklenemedi. Sayfayı yenileyin.");

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <title>Güneydoğu Gezi Planlayıcı</title>
+  <title>Türkiye Gezi Planlayıcı</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./vendor/leaflet.css">
   <link rel="stylesheet" href="./vendor/MarkerCluster.css">
@@ -25,7 +25,7 @@
           <div class="brand">
             <span class="brand-icon" aria-hidden="true">🗺️</span>
             <div>
-              <h1 class="brand-title">Güneydoğu Gezi</h1>
+              <h1 class="brand-title">Türkiye Gezi</h1>
               <p id="userBadgeWrap" class="brand-sub">
                 <button id="editNameBtn" type="button" class="link-btn" title="Adını değiştir">
                   👤 <span id="userNameDisplay">Gezgin</span>
@@ -69,22 +69,9 @@
           </button>
         </div>
 
-        <!-- Hızlı durum ve konum çubuğu -->
-        <div class="quick-bar">
-          <div class="status-pills" role="group" aria-label="Durum süzgeci">
-            <button type="button" class="pill active" data-status="all">Hepsi</button>
-            <button type="button" class="pill" data-status="new">Yeni</button>
-            <button type="button" class="pill" data-status="g">⭐ <span id="cntG">0</span></button>
-            <button type="button" class="pill" data-status="b">🤔 <span id="cntB">0</span></button>
-            <button type="button" class="pill" data-status="x">✖ <span id="cntX">0</span></button>
-          </div>
-        </div>
-
         <!-- Yakınımda çubuğu -->
         <div class="nearby-bar">
-          <button id="nearbyBtn" type="button" class="btn btn-outline btn-sm">
-            📍 Bana yakın
-          </button>
+          <button id="nearbyBtn" type="button" class="btn btn-primary nearby-main">📍 Yakınımda ne var?</button>
           <select id="radiusSelect" class="select-sm hidden" aria-label="Mesafe sınırı">
             <option value="0">Tüm mesafeler</option>
             <option value="5">5 km içinde</option>
@@ -94,6 +81,26 @@
           </select>
           <button id="clearNearbyBtn" type="button" class="btn btn-ghost btn-sm hidden">Konumu kapat</button>
           <span id="nearbyMsg" class="nearby-msg"></span>
+        </div>
+
+        <!-- Süre kısayolları -->
+        <div class="quick-bar">
+          <div class="status-pills" id="quickDur" role="group" aria-label="Ne kadar vaktin var?">
+            <button type="button" class="pill" data-qdur="kisa">⏱️ Kısa mola</button>
+            <button type="button" class="pill" data-qdur="orta">🕐 ~1 saat</button>
+            <button type="button" class="pill" data-qdur="uzun">🌄 Yarım gün</button>
+          </div>
+        </div>
+
+        <!-- Hızlı durum ve konum çubuğu -->
+        <div class="quick-bar">
+          <div class="status-pills" role="group" aria-label="Durum süzgeci">
+            <button type="button" class="pill active" data-status="all">Hepsi</button>
+            <button type="button" class="pill" data-status="new">Yeni</button>
+            <button type="button" class="pill" data-status="g">⭐ <span id="cntG">0</span></button>
+            <button type="button" class="pill" data-status="b">🤔 <span id="cntB">0</span></button>
+            <button type="button" class="pill" data-status="x">✖ <span id="cntX">0</span></button>
+          </div>
         </div>
 
         <!-- Genişletilebilir Süzgeç Çekmecesi -->

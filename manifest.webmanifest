@@ -1,7 +1,7 @@
 {
-  "name": "Güneydoğu Gezi Planlayıcı",
+  "name": "Türkiye Gezi Planlayıcı",
   "short_name": "Gezi Planı",
-  "description": "Güneydoğu Anadolu gezi yerlerini süzün, arkadaşlarınızla ortak seçim yapın ve rota planlayın.",
+  "description": "Türkiye'deki gezilecek yerleri süzün, yakınınızdakileri bulun, arkadaşlarınızla ortak seçim yapın ve rota planlayın.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",

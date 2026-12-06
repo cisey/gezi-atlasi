@@ -1127,3 +1127,6 @@ html, body {
 /* Listede "Daha fazla göster" satırı */
 .more-row { list-style: none; padding: 4px 0 12px; }
 .more-btn { width: 100%; }
+
+/* Yakınımda ne var? ana düğmesi */
+.nearby-main { flex: 1 1 100%; min-height: 48px; font-size: 15px; font-weight: 700; }
