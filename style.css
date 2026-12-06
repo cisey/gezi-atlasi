@@ -1123,3 +1123,7 @@ html, body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Listede "Daha fazla göster" satırı */
+.more-row { list-style: none; padding: 4px 0 12px; }
+.more-btn { width: 100%; }

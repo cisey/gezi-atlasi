@@ -227,15 +227,12 @@
 
   function isDefaultHidden(place) {
     if (place.gizli === "evet" && !state.filters.showHidden) return true;
-    const isMoundOrHill = place.tur === "Höyük" || place.tur === "Tepe / Dağ";
-    if (
-      place.gizli !== "evet" &&
-      isMoundOrHill &&
-      !place.wikipedia_tr &&
-      !place.image_url &&
-      !state.filters.showUnimportantMounds
-    ) {
-      return true;
+    if (place.gizli !== "evet" && !state.filters.showUnimportantMounds) {
+      if (place.onem === "dusuk") return true;
+      if (place.onem === undefined) {
+        const isMoundOrHill = place.tur === "Höyük" || place.tur === "Tepe / Dağ";
+        if (isMoundOrHill && !place.wikipedia_tr && !place.image_url) return true;
+      }
     }
     return false;
   }
@@ -560,26 +557,40 @@
     return li;
   }
 
-  function renderPlaceList() {
+  let listShown = 100;
+  function renderPlaceList(resetPaging = true) {
+    if (resetPaging) listShown = 100;
     const listEl = document.getElementById("placeList");
     const summaryEl = document.getElementById("listSummary");
-    summaryEl.textContent = `${state.filteredPlaces.length} yer gösteriliyor`;
+    const total = state.filteredPlaces.length;
+    summaryEl.textContent = `${total} yer gösteriliyor` + (total > listShown ? ` (ilk ${listShown} listede)` : "");
     listEl.innerHTML = "";
 
-    if (state.filteredPlaces.length === 0) {
+    if (total === 0) {
       listEl.innerHTML = `<li class="empty-hint">Seçili süzgeçlere uyan yer bulunamadı.</li>`;
       return;
     }
 
     const frag = document.createDocumentFragment();
-    for (const p of state.filteredPlaces) {
-      frag.appendChild(createPlaceListItem(p));
+    const n = Math.min(total, listShown);
+    for (let k = 0; k < n; k++) {
+      frag.appendChild(createPlaceListItem(state.filteredPlaces[k]));
+    }
+    if (total > n) {
+      const li = document.createElement("li");
+      li.className = "more-row";
+      li.innerHTML = `<button type="button" class="btn btn-outline more-btn">Daha fazla göster (+100, kalan ${total - n})</button>`;
+      li.querySelector("button").addEventListener("click", () => {
+        listShown += 100;
+        renderPlaceList(false);
+      });
+      frag.appendChild(li);
     }
     listEl.appendChild(frag);
   }
 
   function initMap() {
-    map = L.map("map", { zoomControl: true }).setView([37.2, 38.8], 7);
+    map = L.map("map", { zoomControl: true }).fitBounds([[35.8, 26.0], [42.1, 44.8]]);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
@@ -655,7 +666,7 @@
     const myVote = state.votes[place.id] || "";
     const locText = place.district ? `${place.city} / ${place.district}` : place.city;
 
-    const DEPREM_YUMUSAK = ["Kahramanmaraş", "Adıyaman", "Gaziantep", "Osmaniye"];
+    const DEPREM_YUMUSAK = ["Kahramanmaraş", "Adıyaman", "Gaziantep", "Osmaniye", "Malatya", "Kilis", "Adana", "Diyarbakır", "Şanlıurfa", "Elazığ"];
     const hatayWarn =
       place.city === "Hatay"
         ? `<div class="hatay-warning">⚠️ Şubat 2023 depremlerinden sonra bu bölgede birçok tarihi yapı hasar gördü veya kapalı. Gitmeden önce güncel durumu kontrol edin.</div>`
