@@ -204,7 +204,10 @@ def main():
         ham = ham + osm
         print("OSM'den eklenen kayıt:", len(osm))
 
-    mz_json = os.path.join(os.path.dirname(os.path.abspath(GIRDI)), "muzekart_temiz.json")
+    kok_dizin = os.path.dirname(os.path.abspath(GIRDI))
+    mz_json = os.path.join(kok_dizin, "muzekart_temiz.json")
+    if not os.path.exists(mz_json):
+        mz_json = os.path.join(kok_dizin, "veri", "muzekart_temiz.json")
     mz_idler, mz_eksik = {}, []
     if os.path.exists(mz_json):
         with open(mz_json, encoding="utf-8") as f:
@@ -328,6 +331,23 @@ def main():
             with open(os.path.join(os.path.dirname(CIKTI), "muzekart_eslesmeyen.txt"), "w", encoding="utf-8") as f:
                 f.write("\n".join(yok))
             print("Eşleşmeyen %d satır -> muzekart_eslesmeyen.txt" % len(yok))
+
+    # Google Haritalar puan ve yorum sayıları (google_puanlar.json varsa ekle)
+    gp_yol = os.path.join(kok_dizin, "google_puanlar.json")
+    if not os.path.exists(gp_yol):
+        gp_yol = os.path.join(kok_dizin, "veri", "google_puanlar.json")
+    if os.path.exists(gp_yol):
+        with open(gp_yol, encoding="utf-8") as f:
+            gp_veri = json.load(f)
+        gp_n = 0
+        for k in cikti:
+            kay = gp_veri.get(k["id"])
+            if kay and kay.get("durum") == "ok" and kay.get("puan") and kay.get("oy"):
+                k["google_puan"] = round(float(kay["puan"]), 1)
+                k["google_oy"] = int(kay["oy"])
+                k["google_skor"] = float(kay.get("skor") or k["google_puan"])
+                gp_n += 1
+        print("Google puanı eklenen kayıt:", gp_n)
 
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     with open(CIKTI, "w", encoding="utf-8") as f:

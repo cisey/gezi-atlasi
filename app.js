@@ -181,6 +181,12 @@
     return m > 0 ? `~${h} sa ${m} dk` : `~${h} sa`;
   }
 
+  function formatReviewCount(n) {
+    const num = Number(n || 0);
+    if (num >= 1000) return `${(num / 1000).toFixed(1).replace(".", ",")} B`;
+    return String(num);
+  }
+
   // Uygulama Durumu
   const state = {
     places: [],
@@ -190,6 +196,7 @@
     friends: storageGet(STORAGE_KEYS.FRIENDS, []),
     filters: {
       search: "",
+      sort: "onerilen",
       status: "all",
       cities: new Set(),
       districts: new Set(),
@@ -198,6 +205,8 @@
       durations: new Set(),
       periods: new Set(),
       together: "",
+      minRating: 0,
+      minReviews: 0,
       showUnimportantMounds: false,
       showHidden: false,
       onlyMuzekart: false,
@@ -209,13 +218,17 @@
       radiusKm: 30,
     },
     planStartByCity: {},
-    activeTab: "kesfet",
+    mobileView: "list",
     filteredPlaces: [],
+    kumeler: [],
+    kumeSet: null,
+    kumeInfo: null,
   };
 
   let map = null;
   let clusterGroup = null;
   let userLocMarker = null;
+  let kumeCircle = null;
   let toastTimer = null;
 
   function showToast(msg) {
@@ -223,7 +236,7 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
   }
 
   function isDefaultHidden(place) {
@@ -271,9 +284,17 @@
     const f = state.filters;
     if (state.kumeSet && !state.kumeSet.has(place.id)) return false;
     if (f.onlyMuzekart && place.muzekart !== "evet") return false;
+    if (f.minRating > 0 && (place.google_puan || 0) < f.minRating) return false;
+    if (f.minReviews > 0 && (place.google_oy || 0) < f.minReviews) return false;
     if (f.search) {
       const q = foldTr(f.search);
-      if (!place._foldedName.includes(q) && !place._foldedCity.includes(q)) return false;
+      if (
+        !place._foldedName.includes(q) &&
+        !place._foldedCity.includes(q) &&
+        !place._foldedDistrict.includes(q)
+      ) {
+        return false;
+      }
     }
 
     const myVote = state.votes[place.id] || "";
@@ -311,21 +332,64 @@
 
   function applyFiltersAndRender() {
     const filtered = state.places.filter((p) => matchesBaseFilters(p));
-    if (state.nearby.active && state.nearby.lat !== null) {
+    const sortMode = state.filters.sort;
+
+    if (sortMode === "yakin" && state.nearby.active && state.nearby.lat !== null) {
       filtered.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
+    } else if (sortMode === "puan") {
+      filtered.sort((a, b) => {
+        const ha = a.google_puan ? 1 : 0;
+        const hb = b.google_puan ? 1 : 0;
+        if (ha !== hb) return hb - ha;
+        return (
+          (b.google_puan || 0) - (a.google_puan || 0) ||
+          (b.google_oy || 0) - (a.google_oy || 0) ||
+          b._w - a._w ||
+          a.name.localeCompare(b.name, "tr")
+        );
+      });
+    } else if (sortMode === "oy") {
+      filtered.sort((a, b) => {
+        const ha = a.google_oy ? 1 : 0;
+        const hb = b.google_oy ? 1 : 0;
+        if (ha !== hb) return hb - ha;
+        return (
+          (b.google_oy || 0) - (a.google_oy || 0) ||
+          (b.google_puan || 0) - (a.google_puan || 0) ||
+          b._w - a._w ||
+          a.name.localeCompare(b.name, "tr")
+        );
+      });
+    } else if (sortMode === "skor") {
+      filtered.sort((a, b) => {
+        const ha = a.google_skor ? 1 : 0;
+        const hb = b.google_skor ? 1 : 0;
+        if (ha !== hb) return hb - ha;
+        return (
+          (b.google_skor || 0) - (a.google_skor || 0) ||
+          (b.google_oy || 0) - (a.google_oy || 0) ||
+          b._w - a._w ||
+          a.name.localeCompare(b.name, "tr")
+        );
+      });
+    } else if (state.nearby.active && state.nearby.lat !== null) {
+      filtered.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
+    } else {
+      filtered.sort((x, y) => {
+        const gx = x.google_skor ? (x.google_skor - 3.8) : 0;
+        const gy = y.google_skor ? (y.google_skor - 3.8) : 0;
+        return (y._w + gy) - (x._w + gx) || x.name.localeCompare(y.name, "tr");
+      });
     }
-    else filtered.sort((x, y) => y._w - x._w || x.name.localeCompare(y.name, "tr"));
     state.filteredPlaces = filtered;
 
-    syncIlSelect();
+    syncLocationControls();
+    syncQuickStripState();
     renderStatusCounts();
-    renderFilterChips();
+    renderFilterDrawerOptions();
     renderPlaceList();
     renderMapMarkers();
     updateFilterBadge();
-
-    if (state.activeTab === "ortak") renderOrtakTab();
-    if (state.activeTab === "plan") renderPlanTab();
   }
 
   function renderStatusCounts() {
@@ -339,11 +403,24 @@
       else if (v === "x") x++;
     }
     document.getElementById("cntG").textContent = g;
+    document.getElementById("cntGModal").textContent = g;
     document.getElementById("cntB").textContent = b;
     document.getElementById("cntX").textContent = x;
-    document.getElementById("countBadge").textContent = state.filteredPlaces.length;
-    document.getElementById("sheetSummaryText").textContent =
-      `${state.filteredPlaces.length} yer • ⭐ ${g} • Yukarı çek`;
+    document.getElementById("filterResultCount").textContent = state.filteredPlaces.length;
+  }
+
+  function setMobileView(mode) {
+    state.mobileView = mode === "map" ? "map" : "list";
+    const shell = document.getElementById("app");
+    shell.classList.toggle("view-map", state.mobileView === "map");
+    shell.classList.toggle("view-list", state.mobileView !== "map");
+    const listBtn = document.getElementById("viewListBtn");
+    const mapBtn = document.getElementById("viewMapBtn");
+    if (listBtn) listBtn.classList.toggle("active", state.mobileView !== "map");
+    if (mapBtn) mapBtn.classList.toggle("active", state.mobileView === "map");
+    if (state.mobileView === "map" && map) {
+      setTimeout(() => map.invalidateSize(), 60);
+    }
   }
 
   function updateFilterBadge() {
@@ -351,24 +428,141 @@
     let count = 0;
     if (f.cities.size) count++;
     if (f.districts.size) count++;
+    if (f.status !== "all") count++;
     if (f.groups.size) count++;
     if (f.types.size) count++;
     if (f.durations.size) count++;
     if (f.periods.size) count++;
     if (f.together) count++;
+    if (f.minRating > 0) count++;
+    if (f.minReviews > 0) count++;
     if (f.showUnimportantMounds) count++;
     if (f.showHidden) count++;
     if (f.onlyMuzekart) count++;
+    if (state.kumeSet) count++;
 
     const badge = document.getElementById("activeFilterBadge");
     const clearInline = document.getElementById("clearFiltersInlineBtn");
+    const hasAny = count > 0 || Boolean(f.search) || state.nearby.active;
     if (count > 0) {
       badge.textContent = count;
       badge.classList.remove("hidden");
-      clearInline.classList.remove("hidden");
     } else {
       badge.classList.add("hidden");
-      clearInline.classList.add("hidden");
+    }
+    clearInline.classList.toggle("hidden", !hasAny);
+  }
+
+  function syncQuickStripState() {
+    document.getElementById("favQuickBtn").classList.toggle("active", state.filters.status === "g");
+    document.getElementById("muzekartQuickBtn").classList.toggle("active", state.filters.onlyMuzekart);
+    document.getElementById("onlyMuzekart").checked = state.filters.onlyMuzekart;
+    document.getElementById("nearbyBtn").classList.toggle("active", state.nearby.active);
+    document.getElementById("kumeBtn").classList.toggle("active", Boolean(state.kumeSet));
+    const sortSel = document.getElementById("sortSelect");
+    if (sortSel.value !== state.filters.sort) sortSel.value = state.filters.sort;
+    sortSel.classList.toggle("active", state.filters.sort !== "onerilen");
+
+    document.querySelectorAll(".quick-strip [data-qgroup]").forEach((btn) => {
+      btn.classList.toggle("active", state.filters.groups.has(btn.dataset.qgroup));
+    });
+    document.querySelectorAll("#filterStatusPills [data-status]").forEach((btn) => {
+      btn.classList.toggle("active", state.filters.status === btn.dataset.status);
+    });
+  }
+
+  // ---------- İl & İlçe Seçiciler ----------
+  function populateCitySelects() {
+    const sayac = new Map();
+    for (const p of state.places) {
+      if (isDefaultHidden(p)) continue;
+      sayac.set(p.city, (sayac.get(p.city) || 0) + 1);
+    }
+    const iller = [...sayac.entries()].sort((x, y) => x[0].localeCompare(y[0], "tr"));
+    const optsHtml =
+      '<option value="">🗺️ Tüm Türkiye</option>' +
+      iller.map(([il, n]) => `<option value="${escapeHtml(il)}">${escapeHtml(il)} (${n})</option>`).join("");
+
+    document.getElementById("ilSelect").innerHTML = optsHtml;
+    document.getElementById("filterCitySelect").innerHTML = optsHtml;
+  }
+
+  function populateDistrictSelects(city) {
+    const quickDist = document.getElementById("ilceSelect");
+    const modalDist = document.getElementById("filterDistrictSelect");
+    if (!city) {
+      quickDist.innerHTML = '<option value="">İlçe (önce il seç)</option>';
+      quickDist.disabled = true;
+      modalDist.innerHTML = '<option value="">İlçe (önce il seç)</option>';
+      modalDist.disabled = true;
+      return;
+    }
+
+    const sayac = new Map();
+    for (const p of state.places) {
+      if (p.city !== city || !p.district || isDefaultHidden(p)) continue;
+      sayac.set(p.district, (sayac.get(p.district) || 0) + 1);
+    }
+    const ilceler = [...sayac.entries()].sort((x, y) => x[0].localeCompare(y[0], "tr"));
+    if (ilceler.length === 0) {
+      quickDist.innerHTML = '<option value="">İlçe bilgisi yok</option>';
+      quickDist.disabled = true;
+      modalDist.innerHTML = '<option value="">İlçe bilgisi yok</option>';
+      modalDist.disabled = true;
+      return;
+    }
+
+    const optsHtml =
+      `<option value="">Tüm ilçeler (${ilceler.length})</option>` +
+      ilceler.map(([ilce, n]) => `<option value="${escapeHtml(ilce)}">${escapeHtml(ilce)} (${n})</option>`).join("");
+
+    quickDist.innerHTML = optsHtml;
+    quickDist.disabled = false;
+    modalDist.innerHTML = optsHtml;
+    modalDist.disabled = false;
+  }
+
+  function syncLocationControls() {
+    const selectedCity = state.filters.cities.size === 1 ? [...state.filters.cities][0] : "";
+    const ilSelect = document.getElementById("ilSelect");
+    const filterCity = document.getElementById("filterCitySelect");
+    if (ilSelect.value !== selectedCity) ilSelect.value = selectedCity;
+    if (filterCity.value !== selectedCity) filterCity.value = selectedCity;
+    ilSelect.classList.toggle("active", Boolean(selectedCity));
+
+    populateDistrictSelects(selectedCity);
+    const selectedDist = state.filters.districts.size === 1 ? [...state.filters.districts][0] : "";
+    const ilceSelect = document.getElementById("ilceSelect");
+    const filterDist = document.getElementById("filterDistrictSelect");
+    if (selectedDist && [...ilceSelect.options].some((o) => o.value === selectedDist)) {
+      ilceSelect.value = selectedDist;
+      filterDist.value = selectedDist;
+    } else {
+      ilceSelect.value = "";
+      filterDist.value = "";
+    }
+    ilceSelect.classList.toggle("active", Boolean(selectedDist));
+  }
+
+  function selectCity(city, zoomToCity = true) {
+    state.filters.cities.clear();
+    state.filters.districts.clear();
+    if (city) state.filters.cities.add(city);
+    if (state.kumeSet) kumeKapat(false);
+    applyFiltersAndRender();
+    if (zoomToCity && city && map && state.filteredPlaces.length) {
+      const pts = state.filteredPlaces.slice(0, 400).map((p) => [p.lat, p.lon]);
+      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+    }
+  }
+
+  function selectDistrict(dist) {
+    state.filters.districts.clear();
+    if (dist) state.filters.districts.add(dist);
+    applyFiltersAndRender();
+    if (dist && map && state.filteredPlaces.length) {
+      const pts = state.filteredPlaces.slice(0, 200).map((p) => [p.lat, p.lon]);
+      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
     }
   }
 
@@ -385,46 +579,7 @@
     }
   }
 
-  function renderFilterChips() {
-    // İller
-    const cityCounts = new Map();
-    for (const p of state.places) {
-      if (matchesBaseFilters(p, "cities")) {
-        cityCounts.set(p.city, (cityCounts.get(p.city) || 0) + 1);
-      }
-    }
-    const sortedCities = new Map([...cityCounts.entries()].sort((a, b) => a[0].localeCompare(b[0], "tr")));
-    renderChipGroup("cityChips", sortedCities, state.filters.cities, (city) => {
-      if (state.filters.cities.has(city)) state.filters.cities.delete(city);
-      else state.filters.cities.add(city);
-      // Seçili ilçelerden artık geçerli olmayanları temizle
-      if (state.filters.cities.size > 0) {
-        const validDistricts = new Set(
-          state.places.filter((p) => state.filters.cities.has(p.city)).map((p) => p.district)
-        );
-        for (const d of [...state.filters.districts]) {
-          if (!validDistricts.has(d)) state.filters.districts.delete(d);
-        }
-      }
-      applyFiltersAndRender();
-    });
-
-    // İlçeler (seçili illere bağlı)
-    const distCounts = new Map();
-    for (const p of state.places) {
-      if (!p.district) continue;
-      if (state.filters.cities.size > 0 && !state.filters.cities.has(p.city)) continue;
-      if (matchesBaseFilters(p, "districts")) {
-        distCounts.set(p.district, (distCounts.get(p.district) || 0) + 1);
-      }
-    }
-    const sortedDist = new Map([...distCounts.entries()].sort((a, b) => a[0].localeCompare(b[0], "tr")));
-    renderChipGroup("districtChips", sortedDist, state.filters.districts, (dist) => {
-      if (state.filters.districts.has(dist)) state.filters.districts.delete(dist);
-      else state.filters.districts.add(dist);
-      applyFiltersAndRender();
-    });
-
+  function renderFilterDrawerOptions() {
     // Gruplar
     const groupCounts = new Map();
     for (const p of state.places) {
@@ -470,9 +625,6 @@
       btn.classList.toggle("active", state.filters.durations.has(key));
       btn.querySelector("[data-dur-cnt]").textContent = durCounts[key] || 0;
     });
-    document.querySelectorAll("#quickDur .pill").forEach((b) => {
-      b.classList.toggle("active", state.filters.durations.has(b.dataset.qdur));
-    });
 
     // Dönemler
     const periodCounts = new Map();
@@ -506,6 +658,7 @@
     }
   }
 
+  // ---------- Yer Kartları ----------
   function createPlaceListItem(place, showShared = false) {
     const li = document.createElement("li");
     const myVote = state.votes[place.id] || "";
@@ -516,9 +669,8 @@
     const stats = state.friends.length > 0 ? getPlaceVoteStats(place.id) : null;
 
     let voteBadge = "";
-    if (myVote === "g") voteBadge = `<span class="vote-tag g">⭐ Gidelim</span>`;
-    else if (myVote === "b") voteBadge = `<span class="vote-tag b">🤔 Belki</span>`;
-    else if (myVote === "x") voteBadge = `<span class="vote-tag x">✖ İstemiyoruz</span>`;
+    if (myVote === "b") voteBadge = `<span class="vote-tag b">🤔 Belki</span>`;
+    else if (myVote === "x") voteBadge = `<span class="vote-tag x">✖ İstemiyorum</span>`;
 
     const sharedBadge =
       stats && (showShared || stats.stars.length > 0)
@@ -530,22 +682,32 @@
         ? `<span class="hidden-reason-tag">${escapeHtml(place.gizli_sebep)}</span>`
         : "";
 
-    const mzTag = place.muzekart === "evet" ? `<span class="mzk-tag" title="Müzekart ile girilebilir">🎫 Müzekart</span>` : "";
+    const mzTag = place.muzekart === "evet" ? `<span class="mzk-tag" title="Müzekart geçerli">🎫</span>` : "";
+
+    const gRatingTag = place.google_puan
+      ? `<span class="g-rating-tag" title="Google Haritalar puanı">★ ${place.google_puan.toFixed(1).replace(".", ",")} (${formatReviewCount(place.google_oy)})</span>`
+      : "";
 
     const distTag =
       place._distKm !== null && place._distKm !== undefined
-        ? `<span class="dist-tag">${place._distKm.toFixed(1)} km</span>`
+        ? `<span class="dist-tag">• ${place._distKm.toFixed(1)} km</span>`
         : "";
 
+    const thumbImg = place.image_url
+      ? `<img src="${escapeHtml(place.image_url)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+      : "";
+
     li.innerHTML = `
+      <div class="place-thumb" style="background:${meta.color}1f" aria-hidden="true">
+        <span>${meta.icon}</span>
+        ${thumbImg}
+      </div>
       <div class="place-item-main">
         <div class="place-item-title">
-          <span>${meta.icon}</span>
-          <span>${escapeHtml(place.name)}</span>
-          ${mzTag}
-          ${hiddenTag}
+          ${escapeHtml(place.name)}${mzTag}${hiddenTag}
         </div>
         <div class="place-item-sub">
+          ${gRatingTag}
           <span>${escapeHtml(locText)}</span>
           <span>•</span>
           <span>${escapeHtml(place.tur)}</span>
@@ -556,20 +718,24 @@
       </div>
       <div class="place-item-right">
         ${sharedBadge}
-        ${myVote === "g" ? "" : voteBadge}
-        <button type="button" class="star-btn ${myVote === "g" ? "on" : ""}" aria-label="Gideceğim yerlere ekle / çıkar" title="Gideceğim">${myVote === "g" ? "⭐" : "☆"}</button>
+        ${voteBadge}
+        <button type="button" class="star-btn ${myVote === "g" ? "on" : ""}" aria-label="Beğendiklerime ekle veya çıkar" title="Beğendiklerime ekle">${myVote === "g" ? "⭐" : "☆"}</button>
       </div>
     `;
+
     li.querySelector(".star-btn").addEventListener("click", (ev) => {
       ev.stopPropagation();
       const btn = ev.currentTarget;
-      if (state.votes[place.id] === "g") delete state.votes[place.id];
+      const wasFav = state.votes[place.id] === "g";
+      if (wasFav) delete state.votes[place.id];
       else state.votes[place.id] = "g";
       storageSet(STORAGE_KEYS.VOTES, state.votes);
-      const on = state.votes[place.id] === "g";
-      btn.classList.toggle("on", on);
-      btn.textContent = on ? "⭐" : "☆";
+      const isNowFav = state.votes[place.id] === "g";
+      btn.classList.toggle("on", isNowFav);
+      btn.textContent = isNowFav ? "⭐" : "☆";
+      li.classList.toggle("is-x", false);
       renderStatusCounts();
+      renderMapMarkers();
     });
 
     li.addEventListener("click", () => {
@@ -587,11 +753,11 @@
     const listEl = document.getElementById("placeList");
     const summaryEl = document.getElementById("listSummary");
     const total = state.filteredPlaces.length;
-    summaryEl.textContent = `${total} yer gösteriliyor` + (total > listShown ? ` (ilk ${listShown} listede)` : "");
+    summaryEl.textContent = `${total} yer` + (total > listShown ? ` (ilk ${listShown})` : "");
     listEl.innerHTML = "";
 
     if (total === 0) {
-      listEl.innerHTML = `<li class="empty-hint">Seçili süzgeçlere uyan yer bulunamadı.</li>`;
+      listEl.innerHTML = `<li class="empty-hint" style="padding:18px;text-align:center;">Seçili süzgeçlere uyan yer bulunamadı.</li>`;
       return;
     }
 
@@ -613,6 +779,7 @@
     listEl.appendChild(frag);
   }
 
+  // ---------- Harita ----------
   function initMap() {
     map = L.map("map", { zoomControl: true }).fitBounds([[35.8, 26.0], [42.1, 44.8]]);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -729,41 +896,41 @@
     }
 
     const gmapsOpen = buildGoogleMapsPlaceUrl(place);
-    const gmapsCoord = buildGoogleMapsCoordUrl(place);
     const gmapsDir = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
     const wikiBtn = place.wikipedia_tr
       ? `<a href="${escapeHtml(place.wikipedia_tr)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📖 Vikipedi'de oku</a>`
       : "";
-    const wikidataBtn = place.wikidata_id
-      ? `<a href="https://www.wikidata.org/wiki/${escapeHtml(place.wikidata_id)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🔗 Wikidata</a>`
-      : "";
 
     const body = document.getElementById("detailBody");
+    const gRatingChip = place.google_puan
+      ? `<span class="meta-chip g-rating-chip">★ ${place.google_puan.toFixed(1).replace(".", ",")} · ${Number(place.google_oy || 0).toLocaleString("tr-TR")} Google yorumu</span>`
+      : "";
     body.innerHTML = `
       ${hatayWarn}
       ${hiddenNote}
       <h2 id="detailTitle" class="modal-title">${meta.icon} ${escapeHtml(place.name)}</h2>
       <div class="detail-meta">
+        ${gRatingChip}
         <span class="meta-chip">📍 ${escapeHtml(locText)}</span>
         <span class="meta-chip">${escapeHtml(place.grup)} • ${escapeHtml(place.tur)}</span>
         <span class="meta-chip">⏱️ ${escapeHtml(place.ziyaret_suresi)} (~${place.ziyaret_dk} dk)</span>
+        ${place.muzekart === "evet" ? `<span class="meta-chip" style="background:#fef3c7;color:#92400e;">🎫 Müzekart</span>` : ""}
         ${donemText ? `<span class="meta-chip">🏛️ ${escapeHtml(donemText)}</span>` : ""}
       </div>
       ${photoHtml}
       <div class="vote-actions">
-        <button type="button" class="vote-btn ${myVote === "g" ? "active-g" : ""}" data-vote="g">⭐ Gidelim</button>
+        <button type="button" class="vote-btn ${myVote === "g" ? "active-g" : ""}" data-vote="g">⭐ Gideceğim</button>
         <button type="button" class="vote-btn ${myVote === "b" ? "active-b" : ""}" data-vote="b">🤔 Belki</button>
-        <button type="button" class="vote-btn ${myVote === "x" ? "active-x" : ""}" data-vote="x">✖ İstemiyoruz</button>
+        <button type="button" class="vote-btn ${myVote === "x" ? "active-x" : ""}" data-vote="x">✖ İstemiyorum</button>
       </div>
       ${friendsHtml}
       <div class="detail-links">
-        <a href="${gmapsOpen}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Google Haritalar'da aç</a>
+        <a href="${gmapsOpen}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Google Haritalar</a>
         <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🧭 Yol tarifi</a>
-        <a href="${gmapsCoord}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📍 Ham koordinat</a>
+        <button id="detailShowOnMapBtn" type="button" class="btn btn-outline btn-sm">📍 Haritada göster</button>
         ${wikiBtn}
-        ${wikidataBtn}
       </div>
-      <p class="detail-note">Saat ve ücret için Google Haritalar'a bak.</p>
+      <p class="detail-note">Açılış saati ve giriş bilgisi için Google Haritalar'a bakabilirsiniz.</p>
     `;
 
     body.querySelectorAll(".vote-btn").forEach((btn) => {
@@ -773,10 +940,21 @@
       });
     });
 
+    document.getElementById("detailShowOnMapBtn").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+      setMobileView("map");
+      if (map) {
+        setTimeout(() => {
+          map.invalidateSize();
+          map.setView([place.lat, place.lon], 15, { animate: true });
+        }, 80);
+      }
+    });
+
     document.getElementById("detailModal").classList.remove("hidden");
   }
 
-  // Paylaşım & İçe Aktarma
+  // ---------- Paylaşım & Birlikte ----------
   function buildShareCode() {
     const g = [];
     const b = [];
@@ -803,7 +981,7 @@
     const bCount = Object.values(state.votes).filter((v) => v === "b").length;
 
     document.getElementById("shareStats").textContent =
-      `Gönderen: ${state.userName || "Gezgin"} • ⭐ ${gCount} Gidelim, 🤔 ${bCount} Belki`;
+      `Gönderen: ${state.userName || "Gezgin"} • ⭐ ${gCount} Gideceğim, 🤔 ${bCount} Belki`;
     document.getElementById("shareLinkBox").value = link;
 
     const nativeBtn = document.getElementById("nativeShareBtn");
@@ -851,22 +1029,28 @@
     storageSet(STORAGE_KEYS.FRIENDS, state.friends);
     updateFriendsUI();
     applyFiltersAndRender();
+    if (!document.getElementById("ortakModal").classList.contains("hidden")) renderOrtakTab();
   }
 
   function updateFriendsUI() {
     const count = state.friends.length;
-    const badge = document.getElementById("friendsBadge");
-    if (count > 0) {
-      badge.textContent = count;
-      badge.classList.remove("hidden");
-    } else {
-      badge.classList.add("hidden");
+    for (const id of ["friendsBadge", "friendsMenuBadge"]) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      if (count > 0) {
+        el.textContent = count;
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
     }
     document.getElementById("totalPeopleCount").textContent = count;
 
     const ortakOpt = document.querySelector('#planSource option[value="ortak"]');
-    ortakOpt.disabled = count === 0;
-    ortakOpt.textContent = count > 0 ? "Ortak liste" : "Ortak liste (arkadaş ekleyince)";
+    if (ortakOpt) {
+      ortakOpt.disabled = count === 0;
+      ortakOpt.textContent = count > 0 ? "Ortak liste" : "Ortak liste (arkadaş ekleyince)";
+    }
   }
 
   function getOrtakPlaces(excludeAnyX = true) {
@@ -908,6 +1092,7 @@
         storageSet(STORAGE_KEYS.FRIENDS, state.friends);
         updateFriendsUI();
         applyFiltersAndRender();
+        renderOrtakTab();
       });
       listEl.appendChild(pill);
     }
@@ -928,7 +1113,7 @@
     ortakListEl.appendChild(frag);
   }
 
-  // PLAN VE DIŞA AKTARMA
+  // ---------- Plan ve Dışa Aktar ----------
   function getPlanSourcePlaces() {
     const source = document.getElementById("planSource").value;
     if (source === "ortak" && state.friends.length > 0) {
@@ -943,7 +1128,6 @@
     const remaining = [...places];
     let startIdx = remaining.findIndex((p) => p.id === startId);
     if (startIdx === -1) {
-      // Varsayılan: en batıdaki nokta (en küçük lon)
       startIdx = 0;
       for (let i = 1; i < remaining.length; i++) {
         if (remaining[i].lon < remaining[startIdx].lon) startIdx = i;
@@ -1013,10 +1197,7 @@
     if (!stops || stops.length === 0) return [];
     if (stops.length === 1) {
       const s = stops[0];
-      return [{
-        label: `Haritada aç (${s.name})`,
-        url: buildGoogleMapsPlaceUrl(s),
-      }];
+      return [{ label: `Haritada aç (${s.name})`, url: buildGoogleMapsPlaceUrl(s) }];
     }
 
     const links = [];
@@ -1049,7 +1230,7 @@
     const cityPlans = buildCityPlans();
 
     if (cityPlans.length === 0) {
-      container.innerHTML = `<p class="empty-hint">Plan oluşturmak için en az bir yeri ⭐ Gidelim olarak işaretle.</p>`;
+      container.innerHTML = `<p class="empty-hint">Plan oluşturmak için en az bir yeri ⭐ olarak işaretle.</p>`;
       return;
     }
 
@@ -1156,7 +1337,7 @@ ${folders}
   </Document>
 </kml>`;
 
-    downloadFile("guneydogu-gezi-plani.kml", kml, "application/vnd.google-earth.kml+xml;charset=utf-8");
+    downloadFile("turkiye-gezi-plani.kml", kml, "application/vnd.google-earth.kml+xml;charset=utf-8");
     showToast("KML dosyası indirildi!");
   }
 
@@ -1180,12 +1361,12 @@ ${folders}
           p.ziyaret_dk,
           p.lat,
           p.lon,
-          `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`,
+          buildGoogleMapsCoordUrl(p),
         ]);
       }
     }
     const csvContent = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
-    downloadFile("guneydogu-gezi-plani.csv", csvContent, "text/csv;charset=utf-8");
+    downloadFile("turkiye-gezi-plani.csv", csvContent, "text/csv;charset=utf-8");
     showToast("CSV dosyası indirildi!");
   }
 
@@ -1199,9 +1380,7 @@ ${folders}
     for (const cp of cityPlans) {
       lines.push(`=== ${cp.city} (${cp.ordered.length} yer, ${formatDuration(cp.totalVisitMin)}) ===`);
       cp.ordered.forEach((p, idx) => {
-        lines.push(
-          `${idx + 1}. ${p.name} (${p.ziyaret_suresi}) - ${buildGoogleMapsPlaceUrl(p)}`
-        );
+        lines.push(`${idx + 1}. ${p.name} (${p.ziyaret_suresi}) - ${buildGoogleMapsPlaceUrl(p)}`);
       });
       lines.push("");
     }
@@ -1229,7 +1408,7 @@ ${folders}
       const friend = decodeShareCode(location.hash);
       history.replaceState(null, "", location.pathname + location.search);
       const ok = window.confirm(
-        `${friend.n}'in seçimlerini ekle? (${friend.g.length} Gidelim, ${friend.b.length} Belki)`
+        `${friend.n}'in seçimlerini ekle? (${friend.g.length} Gideceğim, ${friend.b.length} Belki)`
       );
       if (ok) {
         upsertFriend(friend);
@@ -1241,383 +1420,22 @@ ${folders}
     }
   }
 
-  function bindEvents() {
-    // Sekmeler
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          b.classList.toggle("active", b === btn);
-          b.setAttribute("aria-selected", b === btn ? "true" : "false");
-        });
-        document.querySelectorAll(".tab-panel").forEach((p) => {
-          p.classList.toggle("active", p.id === `tab-${state.activeTab}`);
-        });
-        if (state.activeTab === "ortak") renderOrtakTab();
-        if (state.activeTab === "plan") renderPlanTab();
-      });
-    });
-
-    // Mobil çekmece aç/kapat
-    const handle = document.getElementById("sheetHandle");
-    const panel = document.getElementById("panel");
-    handle.addEventListener("click", () => panel.classList.toggle("sheet-open"));
-    handle.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        panel.classList.toggle("sheet-open");
-      }
-    });
-
-    // Arama
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-    searchInput.addEventListener("input", () => {
-      state.filters.search = searchInput.value;
-      clearSearchBtn.classList.toggle("hidden", !searchInput.value);
-      applyFiltersAndRender();
-    });
-    clearSearchBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      state.filters.search = "";
-      clearSearchBtn.classList.add("hidden");
-      applyFiltersAndRender();
-    });
-
-    // Süzgeç çekmecesi
-    document.getElementById("toggleFiltersBtn").addEventListener("click", () => {
-      document.getElementById("filtersDrawer").classList.toggle("hidden");
-    });
-
-    const resetAllFilters = () => {
-      state.filters.cities.clear();
-      state.filters.districts.clear();
-      state.filters.groups.clear();
-      state.filters.types.clear();
-      state.filters.durations.clear();
-      state.filters.periods.clear();
-      state.filters.together = "";
-      state.filters.showUnimportantMounds = false;
-      state.filters.showHidden = false;
-      state.filters.onlyMuzekart = false;
-      if (state.kumeSet) kumeKapat(false);
-      document.getElementById("onlyMuzekart").checked = false;
-      document.getElementById("showUnimportantMounds").checked = false;
-      document.getElementById("showHiddenRecords").checked = false;
-      applyFiltersAndRender();
-    };
-    document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
-    document.getElementById("clearFiltersInlineBtn").addEventListener("click", resetAllFilters);
-
-    // Durum hapları
-    document.querySelectorAll(".status-pills .pill").forEach((pill) => {
-      pill.addEventListener("click", () => {
-        state.filters.status = pill.dataset.status;
-        document.querySelectorAll(".status-pills .pill").forEach((p) => p.classList.toggle("active", p === pill));
-        applyFiltersAndRender();
-      });
-    });
-
-    // Süre chipleri
-    document.querySelectorAll("#durationChips .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const k = btn.dataset.dur;
-        if (state.filters.durations.has(k)) state.filters.durations.delete(k);
-        else state.filters.durations.add(k);
-        applyFiltersAndRender();
-      });
-    });
-
-    // Birlikte süzgeçleri
-    document.querySelectorAll("#togetherFiltersGroup .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = btn.dataset.together;
-        state.filters.together = state.filters.together === val ? "" : val;
-        applyFiltersAndRender();
-      });
-    });
-
-    // Anahtarlar
-    document.getElementById("onlyMuzekart").addEventListener("change", (e) => {
-      state.filters.onlyMuzekart = e.target.checked;
-      applyFiltersAndRender();
-    });
-    document.getElementById("showUnimportantMounds").addEventListener("change", (e) => {
-      state.filters.showUnimportantMounds = e.target.checked;
-      applyFiltersAndRender();
-    });
-    document.getElementById("showHiddenRecords").addEventListener("change", (e) => {
-      state.filters.showHidden = e.target.checked;
-      applyFiltersAndRender();
-    });
-
-    // Bana yakın
-    const nearbyBtn = document.getElementById("nearbyBtn");
-    const radiusSelect = document.getElementById("radiusSelect");
-    const clearNearbyBtn = document.getElementById("clearNearbyBtn");
-    const nearbyMsg = document.getElementById("nearbyMsg");
-
-    function startNearby(silent) {
-      if (!navigator.geolocation) {
-        nearbyMsg.textContent = "Tarayıcı konum özelliğini desteklemiyor.";
-        return;
-      }
-      nearbyMsg.textContent = "Konum alınıyor...";
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          state.nearby.active = true;
-          state.nearby.lat = pos.coords.latitude;
-          state.nearby.lon = pos.coords.longitude;
-          const istenen = parseInt(radiusSelect.value, 10) || 0;
-          // Seçili yarıçapta hiç yer yoksa: 60 km, o da boşsa tüm Türkiye (yakından uzağa)
-          const sayi = (km) => {
-            state.nearby.radiusKm = km;
-            return state.places.filter((p) => matchesBaseFilters(p)).length;
-          };
-          const adaylar =
-            istenen === 0 ? [0] : [istenen, 60, 0].filter((c, n, arr) => arr.indexOf(c) === n && (c === 0 || c >= istenen));
-          let secilen = adaylar[adaylar.length - 1];
-          for (const c of adaylar) {
-            if (sayi(c) > 0) {
-              secilen = c;
-              break;
-            }
-          }
-          state.nearby.radiusKm = secilen;
-          radiusSelect.value = String(secilen);
-          radiusSelect.classList.remove("hidden");
-          clearNearbyBtn.classList.remove("hidden");
-          nearbyMsg.textContent =
-            secilen === istenen
-              ? "Uzaklığa göre sıralandı."
-              : secilen === 0
-              ? "Yakında yer çıkmadı; tüm Türkiye yakından uzağa sıralandı."
-              : `Yakında yer çıkmadı; ${secilen} km'ye genişletildi.`;
-          if (map) {
-            if (userLocMarker) map.removeLayer(userLocMarker);
-            userLocMarker = L.circleMarker([state.nearby.lat, state.nearby.lon], {
-              radius: 8,
-              color: "#0f766e",
-              fillColor: "#14b8a6",
-              fillOpacity: 0.9,
-            }).addTo(map);
-            map.setView([state.nearby.lat, state.nearby.lon], secilen === 0 ? 8 : 10);
-          }
-          applyFiltersAndRender();
-        },
-        () => {
-          nearbyMsg.textContent = silent ? "" : "Konum izni verilmedi. Tüm yerler normal sırada gösteriliyor.";
-        },
-        { enableHighAccuracy: false, timeout: 8000 }
-      );
-    }
-    nearbyBtn.addEventListener("click", () => startNearby(false));
-    state.startNearby = startNearby;
-
-    // Konum izni daha önce verildiyse site açılınca kendiliğinden yakındakileri göstersin
-    try {
-      if (navigator.permissions && navigator.permissions.query) {
-        navigator.permissions
-          .query({ name: "geolocation" })
-          .then((r) => {
-            if (r.state === "granted") {
-              state.nearbyAutoWanted = true;
-              if (state.places.length > 0) startNearby(true); // veri zaten yüklendiyse hemen, değilse init sonrası
-            }
-          })
-          .catch(() => {});
-      }
-    } catch (e) {
-      /* sessizce geç */
-    }
-
-    // Süre kısayolları (Kısa mola / ~1 saat / Yarım gün)
-    document.querySelectorAll("#quickDur .pill").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const k = btn.dataset.qdur;
-        if (state.filters.durations.has(k)) state.filters.durations.delete(k);
-        else state.filters.durations.add(k);
-        applyFiltersAndRender();
-      });
-    });
-
-    radiusSelect.addEventListener("change", () => {
-      state.nearby.radiusKm = parseInt(radiusSelect.value, 10) || 0;
-      applyFiltersAndRender();
-    });
-
-    clearNearbyBtn.addEventListener("click", () => {
-      state.nearby.active = false;
-      state.nearby.lat = null;
-      state.nearby.lon = null;
-      radiusSelect.classList.add("hidden");
-      clearNearbyBtn.classList.add("hidden");
-      nearbyMsg.textContent = "";
-      if (userLocMarker && map) {
-        map.removeLayer(userLocMarker);
-        userLocMarker = null;
-      }
-      applyFiltersAndRender();
-    });
-
-    // İsim düzenleme
-    const openNameModal = () => {
-      document.getElementById("nameInput").value = state.userName || "";
-      document.getElementById("nameModal").classList.remove("hidden");
-    };
-    document.getElementById("editNameBtn").addEventListener("click", openNameModal);
-    document.getElementById("saveNameBtn").addEventListener("click", () => {
-      const val = document.getElementById("nameInput").value.trim() || "Gezgin";
-      state.userName = val;
-      storageSet(STORAGE_KEYS.NAME, val);
-      document.getElementById("userNameDisplay").textContent = val;
-      document.getElementById("nameModal").classList.add("hidden");
-      showToast(`Adın "${val}" olarak kaydedildi.`);
-    });
-    document.getElementById("skipNameBtn").addEventListener("click", () => {
-      if (!state.userName) {
-        state.userName = "Gezgin";
-        storageSet(STORAGE_KEYS.NAME, "Gezgin");
-      }
-      document.getElementById("nameModal").classList.add("hidden");
-    });
-
-    // Paylaş & İçe aktar
-    document.getElementById("shareBtn").addEventListener("click", openShareModal);
-    const openImport = () => {
-      document.getElementById("importInput").value = "";
-      document.getElementById("importError").classList.add("hidden");
-      document.getElementById("importModal").classList.remove("hidden");
-    };
-    document.getElementById("importBtn").addEventListener("click", openImport);
-    document.getElementById("importBtnInline").addEventListener("click", openImport);
-
-    document.getElementById("importConfirmBtn").addEventListener("click", () => {
-      const errEl = document.getElementById("importError");
-      try {
-        const friend = decodeShareCode(document.getElementById("importInput").value);
-        const ok = window.confirm(
-          `${friend.n}'in seçimlerini ekle? (${friend.g.length} Gidelim, ${friend.b.length} Belki)`
-        );
-        if (ok) {
-          upsertFriend(friend);
-          document.getElementById("importModal").classList.add("hidden");
-          showToast(`${friend.n} eklendi!`);
-        }
-      } catch {
-        errEl.textContent = "Kod geçersiz görünüyor. Lütfen eksiksiz yapıştırdığından emin ol.";
-        errEl.classList.remove("hidden");
-      }
-    });
-
-    // Ortak liste & Plan kontrolleri
-    document.getElementById("excludeAnyX").addEventListener("change", renderOrtakTab);
-    document.getElementById("ortakToPlanBtn").addEventListener("click", () => {
-      document.getElementById("planSource").value = "ortak";
-      document.querySelector('.tab-btn[data-tab="plan"]').click();
-    });
-    document.getElementById("planSource").addEventListener("change", renderPlanTab);
-    document.getElementById("planDays").addEventListener("input", renderPlanTab);
-    document.getElementById("planHours").addEventListener("input", renderPlanTab);
-    document.getElementById("exportKmlBtn").addEventListener("click", exportKml);
-    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
-    document.getElementById("copyTextBtn").addEventListener("click", copyPlanText);
-
-    // Modal kapatma
-    document.querySelectorAll("[data-close]").forEach((el) => {
-      el.addEventListener("click", () => {
-        document.getElementById(el.dataset.close).classList.add("hidden");
-      });
-    });
-  }
-
-  async function init() {
-    initMap();
-    bindEvents();
-
-    if (state.userName) {
-      document.getElementById("userNameDisplay").textContent = state.userName;
-    } else {
-      document.getElementById("nameModal").classList.remove("hidden");
-    }
-
-    updateFriendsUI();
-
-    try {
-      const res = await fetch("./data/yerler.json");
-      if (!res.ok) throw new Error("Veri yüklenemedi");
-      const raw = await res.json();
-      state.places = raw.map((p) => ({
-        ...p,
-        _foldedName: foldTr(p.name),
-        _foldedCity: foldTr(p.city),
-        _w: 0.5 + (p.wikipedia_tr || p.wikidata_id ? 1.5 : 0) + (p.image_url ? 0.5 : 0) + (p.muzekart === "evet" ? 1.5 : 0),
-      }));
-      for (const p of state.places) {
-        state.placesById.set(p.id, p);
-      }
-      initIlSelect();
-      initMoreMenu();
-      applyFiltersAndRender();
-      initKume();
-      handleIncomingHash();
-      if (state.nearbyAutoWanted && state.startNearby) state.startNearby(true);
-    } catch (err) {
-      document.getElementById("listSummary").textContent = "Veri yüklenirken hata oluştu.";
-      showToast("yerler.json yüklenemedi. Sayfayı yenileyin.");
-    }
-
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
-    }
-  }
-
-  // ---------- Hızlı il seçici ----------
-  function initIlSelect() {
-    const sel = document.getElementById("ilSelect");
-    const sayac = new Map();
-    for (const p of state.places) {
-      if (isDefaultHidden(p)) continue;
-      sayac.set(p.city, (sayac.get(p.city) || 0) + 1);
-    }
-    const iller = [...sayac.entries()].sort((x, y) => x[0].localeCompare(y[0], "tr"));
-    sel.innerHTML = '<option value="">🗺️ Tüm Türkiye</option>' + '<option value="__coklu" hidden>Birden çok il</option>' +
-      iller.map(([il, n]) => `<option value="${escapeHtml(il)}">${escapeHtml(il)} (${n})</option>`).join("");
-    sel.addEventListener("change", () => {
-      const v = sel.value;
-      state.filters.cities.clear();
-      if (v && v !== "__coklu") state.filters.cities.add(v);
-      if (state.kumeSet) kumeKapat(false);
-      applyFiltersAndRender();
-      if (v && map && state.filteredPlaces.length) {
-        const pts = state.filteredPlaces.slice(0, 400).map((p) => [p.lat, p.lon]);
-        map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
-      }
-    });
-  }
-
-  function syncIlSelect() {
-    const sel = document.getElementById("ilSelect");
-    if (!sel) return;
-    const c = state.filters.cities;
-    sel.value = c.size === 0 ? "" : c.size === 1 ? [...c][0] : "__coklu";
-  }
-
-  // ---------- Yürünebilir gezi kümeleri ----------
-  let kumeCircle = null;
-
+  // ---------- Yürünebilir Kümeler ----------
   function kumeKapat(yenile = true) {
     state.kumeSet = null;
     state.kumeInfo = null;
     document.getElementById("kumeBanner").classList.add("hidden");
-    if (kumeCircle && map) { map.removeLayer(kumeCircle); kumeCircle = null; }
+    if (kumeCircle && map) {
+      map.removeLayer(kumeCircle);
+      kumeCircle = null;
+    }
     if (yenile) applyFiltersAndRender();
   }
 
   function kumeSec(c) {
     state.kumeSet = new Set(c.ids);
     state.kumeInfo = c;
-    document.getElementById("kumePanel").classList.add("hidden");
+    document.getElementById("kumeModal").classList.add("hidden");
     document.getElementById("kumeBannerText").textContent =
       `🚶 ${c.ad} · ${c.n} yer · yürüyüş ${formatDuration(c.yuruyus_dk)}`;
     document.getElementById("kumeBanner").classList.remove("hidden");
@@ -1648,28 +1466,24 @@ ${folders}
     const toplam = liste.length;
     liste = liste.slice(0, 80);
     if (!liste.length) {
-      ul.innerHTML = '<li class="kume-sub" style="padding:10px">Bu süzgeçle küme bulunamadı.</li>';
+      ul.innerHTML = '<li class="empty-hint" style="padding:10px">Bu süzgeçle küme bulunamadı.</li>';
       return;
     }
-    ul.innerHTML = liste.map((x, i) => {
-      const c = x.c;
-      const mz = c.mzk ? ` · 🎫 ${c.mzk}` : "";
-      const dist = x.d !== null ? ` · ${x.d.toFixed(1)} km` : "";
-      const yer = c.district ? `${c.city} / ${c.district}` : c.city;
-      return `<li class="kume-item" data-i="${i}"><div class="kume-title">${escapeHtml(c.ad)}</div>
-        <div class="kume-sub">${escapeHtml(yer)} · ${c.n} yer · yürüyüş ${formatDuration(c.yuruyus_dk)} · önemli yerler ${formatDuration(c.ziyaret_dk)}${mz}${dist}</div></li>`;
-    }).join("") + (toplam > 80 ? `<li class="kume-sub" style="padding:10px">+${toplam - 80} küme daha var, aramayı daralt.</li>` : "");
+    ul.innerHTML =
+      liste
+        .map((x, i) => {
+          const c = x.c;
+          const mz = c.mzk ? ` · 🎫 ${c.mzk}` : "";
+          const dist = x.d !== null ? ` · ${x.d.toFixed(1)} km` : "";
+          const yer = c.district ? `${c.city} / ${c.district}` : c.city;
+          return `<li class="kume-item" data-i="${i}"><div class="kume-title">${escapeHtml(c.ad)}</div>
+            <div class="kume-sub">${escapeHtml(yer)} · ${c.n} yer · yürüyüş ${formatDuration(c.yuruyus_dk)} · önemli yerler ${formatDuration(c.ziyaret_dk)}${mz}${dist}</div></li>`;
+        })
+        .join("") + (toplam > 80 ? `<li class="empty-hint" style="padding:10px">+${toplam - 80} küme daha var, aramayı daralt.</li>` : "");
+
     ul.querySelectorAll(".kume-item").forEach((li) => {
       li.addEventListener("click", () => kumeSec(liste[Number(li.dataset.i)].c));
     });
-  }
-
-  function initMoreMenu() {
-    const b = document.getElementById("moreBtn"), m = document.getElementById("moreMenu");
-    if (!b || !m) return;
-    b.addEventListener("click", (e) => { e.stopPropagation(); m.classList.toggle("hidden"); });
-    m.addEventListener("click", () => m.classList.add("hidden"));
-    document.addEventListener("click", () => m.classList.add("hidden"));
   }
 
   async function initKume() {
@@ -1680,23 +1494,387 @@ ${folders}
       const res = await fetch("./data/kumeler.json");
       if (!res.ok) throw new Error("yok");
       state.kumeler = await res.json();
-    } catch (e) {
+    } catch {
       btn.classList.add("hidden");
       return;
     }
     btn.addEventListener("click", () => {
-      const p = document.getElementById("kumePanel");
-      p.classList.toggle("hidden");
-      if (!p.classList.contains("hidden")) {
-        kumeListele();
-        p.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      kumeListele();
+      document.getElementById("kumeModal").classList.remove("hidden");
     });
     document.getElementById("kumeSearch").addEventListener("input", kumeListele);
     document.getElementById("kumeClearBtn").addEventListener("click", () => kumeKapat(true));
   }
 
-  // Test ve hata ayıklama için salt okunur yardımcı
+  // ---------- Olay Bağlantıları ----------
+  function bindEvents() {
+    // Mobil Liste <-> Harita geçişi (üst çubuk)
+    document.getElementById("viewListBtn").addEventListener("click", () => setMobileView("list"));
+    document.getElementById("viewMapBtn").addEventListener("click", () => setMobileView("map"));
+
+    // Arama
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    searchInput.addEventListener("input", () => {
+      state.filters.search = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", !searchInput.value);
+      applyFiltersAndRender();
+    });
+    clearSearchBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.filters.search = "";
+      clearSearchBtn.classList.add("hidden");
+      applyFiltersAndRender();
+    });
+
+    // İl / İlçe (üst şerit + süzgeç çekmecesi senkron)
+    document.getElementById("ilSelect").addEventListener("change", (e) => selectCity(e.target.value, true));
+    document.getElementById("filterCitySelect").addEventListener("change", (e) => selectCity(e.target.value, true));
+    document.getElementById("ilceSelect").addEventListener("change", (e) => selectDistrict(e.target.value));
+    document.getElementById("filterDistrictSelect").addEventListener("change", (e) => selectDistrict(e.target.value));
+
+    // Hızlı şerit hapları
+    document.getElementById("favQuickBtn").addEventListener("click", () => {
+      state.filters.status = state.filters.status === "g" ? "all" : "g";
+      applyFiltersAndRender();
+    });
+    document.getElementById("muzekartQuickBtn").addEventListener("click", () => {
+      state.filters.onlyMuzekart = !state.filters.onlyMuzekart;
+      applyFiltersAndRender();
+    });
+    document.querySelectorAll(".quick-strip [data-qgroup]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const g = btn.dataset.qgroup;
+        if (state.filters.groups.has(g)) state.filters.groups.delete(g);
+        else state.filters.groups.add(g);
+        applyFiltersAndRender();
+      });
+    });
+
+    // Süzgeç çekmecesi modalı
+    const filtersModal = document.getElementById("filtersModal");
+    document.getElementById("toggleFiltersBtn").addEventListener("click", () => {
+      filtersModal.classList.remove("hidden");
+    });
+    document.getElementById("applyFiltersBtn").addEventListener("click", () => {
+      filtersModal.classList.add("hidden");
+    });
+
+    const resetAllFilters = () => {
+      state.filters.search = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.add("hidden");
+      state.filters.status = "all";
+      state.filters.cities.clear();
+      state.filters.districts.clear();
+      state.filters.groups.clear();
+      state.filters.types.clear();
+      state.filters.durations.clear();
+      state.filters.periods.clear();
+      state.filters.together = "";
+      state.filters.minRating = 0;
+      state.filters.minReviews = 0;
+      state.filters.sort = state.nearby.active ? "yakin" : "onerilen";
+      state.filters.showUnimportantMounds = false;
+      state.filters.showHidden = false;
+      state.filters.onlyMuzekart = false;
+      if (state.kumeSet) kumeKapat(false);
+      document.getElementById("minRatingSelect").value = "0";
+      document.getElementById("minReviewsSelect").value = "0";
+      document.getElementById("sortSelect").value = state.filters.sort;
+      document.getElementById("onlyMuzekart").checked = false;
+      document.getElementById("showUnimportantMounds").checked = false;
+      document.getElementById("showHiddenRecords").checked = false;
+      applyFiltersAndRender();
+    };
+    document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+    document.getElementById("clearFiltersInlineBtn").addEventListener("click", resetAllFilters);
+
+    // Çekmece içi durum, süre, birlikte ve anahtarlar
+    document.querySelectorAll("#filterStatusPills [data-status]").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        state.filters.status = pill.dataset.status;
+        applyFiltersAndRender();
+      });
+    });
+    document.querySelectorAll("#durationChips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.dur;
+        if (state.filters.durations.has(k)) state.filters.durations.delete(k);
+        else state.filters.durations.add(k);
+        applyFiltersAndRender();
+      });
+    });
+    document.querySelectorAll("#togetherFiltersGroup .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.together;
+        state.filters.together = state.filters.together === val ? "" : val;
+        applyFiltersAndRender();
+      });
+    });
+    document.getElementById("onlyMuzekart").addEventListener("change", (e) => {
+      state.filters.onlyMuzekart = e.target.checked;
+      applyFiltersAndRender();
+    });
+    document.getElementById("showUnimportantMounds").addEventListener("change", (e) => {
+      state.filters.showUnimportantMounds = e.target.checked;
+      applyFiltersAndRender();
+    });
+    document.getElementById("showHiddenRecords").addEventListener("change", (e) => {
+      state.filters.showHidden = e.target.checked;
+      applyFiltersAndRender();
+    });
+    document.getElementById("minRatingSelect").addEventListener("change", (e) => {
+      state.filters.minRating = parseFloat(e.target.value) || 0;
+      applyFiltersAndRender();
+    });
+    document.getElementById("minReviewsSelect").addEventListener("change", (e) => {
+      state.filters.minReviews = parseInt(e.target.value, 10) || 0;
+      applyFiltersAndRender();
+    });
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      state.filters.sort = val;
+      if (val === "yakin" && !state.nearby.active) {
+        startNearby(false);
+        return;
+      }
+      applyFiltersAndRender();
+    });
+
+    // Yakınımda
+    const nearbyBtn = document.getElementById("nearbyBtn");
+    const radiusSelect = document.getElementById("radiusSelect");
+    const clearNearbyBtn = document.getElementById("clearNearbyBtn");
+    const nearbyMsg = document.getElementById("nearbyMsg");
+
+    function clearNearby() {
+      state.nearby.active = false;
+      state.nearby.lat = null;
+      state.nearby.lon = null;
+      if (state.filters.sort === "yakin") state.filters.sort = "onerilen";
+      radiusSelect.classList.add("hidden");
+      clearNearbyBtn.classList.add("hidden");
+      nearbyMsg.textContent = "";
+      if (userLocMarker && map) {
+        map.removeLayer(userLocMarker);
+        userLocMarker = null;
+      }
+      applyFiltersAndRender();
+    }
+
+    function startNearby(silent) {
+      if (!navigator.geolocation) {
+        if (!silent) showToast("Tarayıcı konum özelliğini desteklemiyor.");
+        return;
+      }
+      nearbyMsg.textContent = "Konum alınıyor...";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.nearby.active = true;
+          state.nearby.lat = pos.coords.latitude;
+          state.nearby.lon = pos.coords.longitude;
+          if (!silent || state.filters.sort === "onerilen") {
+            state.filters.sort = "yakin";
+          }
+          const istenen = parseInt(radiusSelect.value, 10) || 0;
+          const sayi = (km) => {
+            state.nearby.radiusKm = km;
+            return state.places.filter((p) => matchesBaseFilters(p)).length;
+          };
+          const adaylar =
+            istenen === 0 ? [0] : [istenen, 60, 0].filter((c, n, arr) => arr.indexOf(c) === n && (c === 0 || c >= istenen));
+          let secilen = adaylar[adaylar.length - 1];
+          for (const c of adaylar) {
+            if (sayi(c) > 0) {
+              secilen = c;
+              break;
+            }
+          }
+          state.nearby.radiusKm = secilen;
+          radiusSelect.value = String(secilen);
+          radiusSelect.classList.remove("hidden");
+          clearNearbyBtn.classList.remove("hidden");
+          nearbyMsg.textContent = secilen === 0 ? "Yakından uzağa" : `${secilen} km içinde`;
+          if (map) {
+            if (userLocMarker) map.removeLayer(userLocMarker);
+            userLocMarker = L.circleMarker([state.nearby.lat, state.nearby.lon], {
+              radius: 8,
+              color: "#0f766e",
+              fillColor: "#14b8a6",
+              fillOpacity: 0.9,
+            }).addTo(map);
+            map.setView([state.nearby.lat, state.nearby.lon], secilen === 0 ? 8 : 10);
+          }
+          applyFiltersAndRender();
+        },
+        () => {
+          nearbyMsg.textContent = "";
+          if (!silent) showToast("Konum izni verilmedi.");
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    }
+
+    nearbyBtn.addEventListener("click", () => {
+      if (state.nearby.active) clearNearby();
+      else startNearby(false);
+    });
+    clearNearbyBtn.addEventListener("click", clearNearby);
+    radiusSelect.addEventListener("change", () => {
+      state.nearby.radiusKm = parseInt(radiusSelect.value, 10) || 0;
+      nearbyMsg.textContent = state.nearby.radiusKm === 0 ? "Yakından uzağa" : `${state.nearby.radiusKm} km içinde`;
+      applyFiltersAndRender();
+    });
+    state.startNearby = startNearby;
+
+    try {
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions
+          .query({ name: "geolocation" })
+          .then((r) => {
+            if (r.state === "granted") {
+              state.nearbyAutoWanted = true;
+              if (state.places.length > 0) startNearby(true);
+            }
+          })
+          .catch(() => {});
+      }
+    } catch {
+      /* sessizce geç */
+    }
+
+    // ⋯ Taşma Menüsü ve İkincil Modallar
+    const moreBtn = document.getElementById("moreBtn");
+    const moreMenu = document.getElementById("moreMenu");
+    moreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willShow = moreMenu.classList.contains("hidden");
+      moreMenu.classList.toggle("hidden", !willShow);
+      moreBtn.setAttribute("aria-expanded", willShow ? "true" : "false");
+    });
+    moreMenu.addEventListener("click", () => {
+      moreMenu.classList.add("hidden");
+      moreBtn.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("click", () => {
+      moreMenu.classList.add("hidden");
+      moreBtn.setAttribute("aria-expanded", "false");
+    });
+
+    document.getElementById("openPlanBtn").addEventListener("click", () => {
+      renderPlanTab();
+      document.getElementById("planModal").classList.remove("hidden");
+    });
+    document.getElementById("openOrtakBtn").addEventListener("click", () => {
+      renderOrtakTab();
+      document.getElementById("ortakModal").classList.remove("hidden");
+    });
+
+    // İsim düzenleme
+    document.getElementById("editNameBtn").addEventListener("click", () => {
+      document.getElementById("nameInput").value = state.userName || "";
+      document.getElementById("nameModal").classList.remove("hidden");
+    });
+    document.getElementById("saveNameBtn").addEventListener("click", () => {
+      const val = document.getElementById("nameInput").value.trim() || "Gezgin";
+      state.userName = val;
+      storageSet(STORAGE_KEYS.NAME, val);
+      document.getElementById("userNameDisplay").textContent = val;
+      document.getElementById("nameModal").classList.add("hidden");
+      showToast(`Adın "${val}" olarak kaydedildi.`);
+    });
+    document.getElementById("skipNameBtn").addEventListener("click", () => {
+      document.getElementById("nameModal").classList.add("hidden");
+    });
+
+    // Paylaş & İçe aktar
+    document.getElementById("shareBtn").addEventListener("click", openShareModal);
+    const openImport = () => {
+      document.getElementById("importInput").value = "";
+      document.getElementById("importError").classList.add("hidden");
+      document.getElementById("importModal").classList.remove("hidden");
+    };
+    document.getElementById("importBtn").addEventListener("click", openImport);
+    document.getElementById("importBtnInline").addEventListener("click", openImport);
+
+    document.getElementById("importConfirmBtn").addEventListener("click", () => {
+      const errEl = document.getElementById("importError");
+      try {
+        const friend = decodeShareCode(document.getElementById("importInput").value);
+        const ok = window.confirm(
+          `${friend.n}'in seçimlerini ekle? (${friend.g.length} Gideceğim, ${friend.b.length} Belki)`
+        );
+        if (ok) {
+          upsertFriend(friend);
+          document.getElementById("importModal").classList.add("hidden");
+          showToast(`${friend.n} eklendi!`);
+        }
+      } catch {
+        errEl.textContent = "Kod geçersiz görünüyor. Lütfen eksiksiz yapıştırdığından emin ol.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // Ortak liste & Plan kontrolleri
+    document.getElementById("excludeAnyX").addEventListener("change", renderOrtakTab);
+    document.getElementById("ortakToPlanBtn").addEventListener("click", () => {
+      document.getElementById("ortakModal").classList.add("hidden");
+      document.getElementById("planSource").value = "ortak";
+      renderPlanTab();
+      document.getElementById("planModal").classList.remove("hidden");
+    });
+    document.getElementById("planSource").addEventListener("change", renderPlanTab);
+    document.getElementById("planDays").addEventListener("input", renderPlanTab);
+    document.getElementById("planHours").addEventListener("input", renderPlanTab);
+    document.getElementById("exportKmlBtn").addEventListener("click", exportKml);
+    document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
+    document.getElementById("copyTextBtn").addEventListener("click", copyPlanText);
+
+    // Modal kapatma
+    document.querySelectorAll("[data-close]").forEach((el) => {
+      el.addEventListener("click", () => {
+        document.getElementById(el.dataset.close).classList.add("hidden");
+      });
+    });
+  }
+
+  async function init() {
+    initMap();
+    bindEvents();
+
+    document.getElementById("userNameDisplay").textContent = state.userName || "Gezgin";
+    updateFriendsUI();
+
+    try {
+      const res = await fetch("./data/yerler.json");
+      if (!res.ok) throw new Error("Veri yüklenemedi");
+      const raw = await res.json();
+      state.places = raw.map((p) => ({
+        ...p,
+        _foldedName: foldTr(p.name),
+        _foldedCity: foldTr(p.city),
+        _foldedDistrict: foldTr(p.district || ""),
+        _w: 0.5 + (p.wikipedia_tr || p.wikidata_id ? 1.5 : 0) + (p.image_url ? 0.5 : 0) + (p.muzekart === "evet" ? 1.5 : 0),
+      }));
+      for (const p of state.places) {
+        state.placesById.set(p.id, p);
+      }
+      populateCitySelects();
+      applyFiltersAndRender();
+      initKume();
+      handleIncomingHash();
+      if (state.nearbyAutoWanted && state.startNearby) state.startNearby(true);
+    } catch {
+      document.getElementById("listSummary").textContent = "Veri yüklenirken hata oluştu.";
+      showToast("yerler.json yüklenemedi. Sayfayı yenileyin.");
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+  }
+
   window.__GEZI_APP__ = {
     foldTr,
     encodeShareCode,
