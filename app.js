@@ -314,8 +314,10 @@
     if (state.nearby.active && state.nearby.lat !== null) {
       filtered.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
     }
+    else filtered.sort((x, y) => y._w - x._w || x.name.localeCompare(y.name, "tr"));
     state.filteredPlaces = filtered;
 
+    syncIlSelect();
     renderStatusCounts();
     renderFilterChips();
     renderPlaceList();
@@ -554,9 +556,21 @@
       </div>
       <div class="place-item-right">
         ${sharedBadge}
-        ${voteBadge}
+        ${myVote === "g" ? "" : voteBadge}
+        <button type="button" class="star-btn ${myVote === "g" ? "on" : ""}" aria-label="Gideceğim yerlere ekle / çıkar" title="Gideceğim">${myVote === "g" ? "⭐" : "☆"}</button>
       </div>
     `;
+    li.querySelector(".star-btn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const btn = ev.currentTarget;
+      if (state.votes[place.id] === "g") delete state.votes[place.id];
+      else state.votes[place.id] = "g";
+      storageSet(STORAGE_KEYS.VOTES, state.votes);
+      const on = state.votes[place.id] === "g";
+      btn.classList.toggle("on", on);
+      btn.textContent = on ? "⭐" : "☆";
+      renderStatusCounts();
+    });
 
     li.addEventListener("click", () => {
       openPlaceDetail(place.id);
@@ -1537,10 +1551,13 @@ ${folders}
         ...p,
         _foldedName: foldTr(p.name),
         _foldedCity: foldTr(p.city),
+        _w: 0.5 + (p.wikipedia_tr || p.wikidata_id ? 1.5 : 0) + (p.image_url ? 0.5 : 0) + (p.muzekart === "evet" ? 1.5 : 0),
       }));
       for (const p of state.places) {
         state.placesById.set(p.id, p);
       }
+      initIlSelect();
+      initMoreMenu();
       applyFiltersAndRender();
       initKume();
       handleIncomingHash();
@@ -1553,6 +1570,37 @@ ${folders}
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+  }
+
+  // ---------- Hızlı il seçici ----------
+  function initIlSelect() {
+    const sel = document.getElementById("ilSelect");
+    const sayac = new Map();
+    for (const p of state.places) {
+      if (isDefaultHidden(p)) continue;
+      sayac.set(p.city, (sayac.get(p.city) || 0) + 1);
+    }
+    const iller = [...sayac.entries()].sort((x, y) => x[0].localeCompare(y[0], "tr"));
+    sel.innerHTML = '<option value="">🗺️ Tüm Türkiye</option>' + '<option value="__coklu" hidden>Birden çok il</option>' +
+      iller.map(([il, n]) => `<option value="${escapeHtml(il)}">${escapeHtml(il)} (${n})</option>`).join("");
+    sel.addEventListener("change", () => {
+      const v = sel.value;
+      state.filters.cities.clear();
+      if (v && v !== "__coklu") state.filters.cities.add(v);
+      if (state.kumeSet) kumeKapat(false);
+      applyFiltersAndRender();
+      if (v && map && state.filteredPlaces.length) {
+        const pts = state.filteredPlaces.slice(0, 400).map((p) => [p.lat, p.lon]);
+        map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+      }
+    });
+  }
+
+  function syncIlSelect() {
+    const sel = document.getElementById("ilSelect");
+    if (!sel) return;
+    const c = state.filters.cities;
+    sel.value = c.size === 0 ? "" : c.size === 1 ? [...c][0] : "__coklu";
   }
 
   // ---------- Yürünebilir gezi kümeleri ----------
@@ -1614,6 +1662,14 @@ ${folders}
     ul.querySelectorAll(".kume-item").forEach((li) => {
       li.addEventListener("click", () => kumeSec(liste[Number(li.dataset.i)].c));
     });
+  }
+
+  function initMoreMenu() {
+    const b = document.getElementById("moreBtn"), m = document.getElementById("moreMenu");
+    if (!b || !m) return;
+    b.addEventListener("click", (e) => { e.stopPropagation(); m.classList.toggle("hidden"); });
+    m.addEventListener("click", () => m.classList.add("hidden"));
+    document.addEventListener("click", () => m.classList.add("hidden"));
   }
 
   async function initKume() {

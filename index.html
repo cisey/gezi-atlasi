@@ -26,7 +26,7 @@
             <span class="brand-icon" aria-hidden="true">🗺️</span>
             <div>
               <h1 class="brand-title">Türkiye Gezi</h1>
-              <p id="userBadgeWrap" class="brand-sub">
+              <p id="userBadgeWrap" class="brand-sub hidden-sub">
                 <button id="editNameBtn" type="button" class="link-btn" title="Adını değiştir">
                   👤 <span id="userNameDisplay">Gezgin</span>
                 </button>
@@ -34,12 +34,15 @@
             </div>
           </div>
           <div class="header-actions">
+            <button id="moreBtn" type="button" class="btn btn-outline btn-sm" aria-label="Diğer işlemler">⋯</button>
+            <div id="moreMenu" class="more-menu hidden">
             <button id="shareBtn" type="button" class="btn btn-primary btn-sm" title="Seçimlerimi paylaş">
               📤 Paylaş
             </button>
             <button id="importBtn" type="button" class="btn btn-outline btn-sm" title="Arkadaş kodu ekle">
               👥 Ekle
             </button>
+            </div>
           </div>
         </div>
 
@@ -69,9 +72,12 @@
           </button>
         </div>
 
-        <!-- Yakınımda çubuğu -->
+        <!-- İl seçici + Yakınımda -->
+        <div class="il-row">
+          <select id="ilSelect" class="il-select" aria-label="İl seç"><option value="">🗺️ Tüm Türkiye</option></select>
+          <button id="nearbyBtn" type="button" class="btn btn-primary nearby-main">📍 Yakınımda</button>
+        </div>
         <div class="nearby-bar">
-          <button id="nearbyBtn" type="button" class="btn btn-primary nearby-main">📍 Yakınımda ne var?</button>
           <select id="radiusSelect" class="select-sm hidden" aria-label="Mesafe sınırı">
             <option value="0">Tüm mesafeler</option>
             <option value="5">5 km içinde</option>
@@ -81,9 +87,6 @@
           </select>
           <button id="clearNearbyBtn" type="button" class="btn btn-ghost btn-sm hidden">Konumu kapat</button>
           <span id="nearbyMsg" class="nearby-msg"></span>
-        </div>
-        <div class="nearby-bar">
-          <button id="kumeBtn" type="button" class="btn btn-outline btn-sm">🚶 Yürünebilir gezi kümeleri</button>
         </div>
         <div id="kumePanel" class="kume-panel hidden">
           <input id="kumeSearch" type="search" class="kume-search" placeholder="İl veya yer adı (ör. gaziantep, sultanahmet)..." autocomplete="off">
@@ -98,10 +101,11 @@
         <!-- Süre kısayolları -->
         <div class="quick-bar">
           <div class="status-pills" id="quickDur" role="group" aria-label="Ne kadar vaktin var?">
-            <button type="button" class="pill" data-qdur="kisa">⏱️ Kısa mola</button>
-            <button type="button" class="pill" data-qdur="orta">🕐 ~1 saat</button>
+            <button type="button" class="pill" data-qdur="kisa">⏱️ Kısa</button>
+            <button type="button" class="pill" data-qdur="orta">🕐 1 saat</button>
             <button type="button" class="pill" data-qdur="uzun">🌄 Yarım gün</button>
           </div>
+          <button id="kumeBtn" type="button" class="pill">🚶 Küme</button>
         </div>
 
         <!-- Hızlı durum ve konum çubuğu -->
@@ -249,7 +253,7 @@
       </section>
 
       <footer class="app-footer">
-        Veri kaynağı Wikidata, Vikipedi ve OpenStreetMap katkıcıları. Kişisel kullanım içindir.
+        Veri kaynağı kahvetabela.com, Wikidata, Vikipedi ve OpenStreetMap katkıcıları. Kişisel kullanım içindir.
       </footer>
     </aside>
 
