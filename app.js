@@ -269,6 +269,7 @@
     if (isDefaultHidden(place)) return false;
 
     const f = state.filters;
+    if (state.kumeSet && !state.kumeSet.has(place.id)) return false;
     if (f.onlyMuzekart && place.muzekart !== "evet") return false;
     if (f.search) {
       const q = foldTr(f.search);
@@ -1285,6 +1286,7 @@ ${folders}
       state.filters.showUnimportantMounds = false;
       state.filters.showHidden = false;
       state.filters.onlyMuzekart = false;
+      if (state.kumeSet) kumeKapat(false);
       document.getElementById("onlyMuzekart").checked = false;
       document.getElementById("showUnimportantMounds").checked = false;
       document.getElementById("showHiddenRecords").checked = false;
@@ -1540,6 +1542,7 @@ ${folders}
         state.placesById.set(p.id, p);
       }
       applyFiltersAndRender();
+      initKume();
       handleIncomingHash();
       if (state.nearbyAutoWanted && state.startNearby) state.startNearby(true);
     } catch (err) {
@@ -1550,6 +1553,88 @@ ${folders}
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+  }
+
+  // ---------- Yürünebilir gezi kümeleri ----------
+  let kumeCircle = null;
+
+  function kumeKapat(yenile = true) {
+    state.kumeSet = null;
+    state.kumeInfo = null;
+    document.getElementById("kumeBanner").classList.add("hidden");
+    if (kumeCircle && map) { map.removeLayer(kumeCircle); kumeCircle = null; }
+    if (yenile) applyFiltersAndRender();
+  }
+
+  function kumeSec(c) {
+    state.kumeSet = new Set(c.ids);
+    state.kumeInfo = c;
+    document.getElementById("kumePanel").classList.add("hidden");
+    document.getElementById("kumeBannerText").textContent =
+      `🚶 ${c.ad} · ${c.n} yer · yürüyüş ${formatDuration(c.yuruyus_dk)}`;
+    document.getElementById("kumeBanner").classList.remove("hidden");
+    applyFiltersAndRender();
+    if (map) {
+      if (kumeCircle) map.removeLayer(kumeCircle);
+      kumeCircle = L.circle([c.lat, c.lon], { radius: c.r, color: "#e08a00", weight: 2, fillOpacity: 0.08 }).addTo(map);
+      map.fitBounds(kumeCircle.getBounds(), { padding: [30, 30], maxZoom: 17 });
+    }
+  }
+
+  function kumeListele() {
+    const ul = document.getElementById("kumeList");
+    const q = foldTr(document.getElementById("kumeSearch").value || "");
+    let liste = state.kumeler.map((c) => {
+      let d = null;
+      if (state.nearby.active && state.nearby.lat !== null) d = haversineKm(state.nearby.lat, state.nearby.lon, c.lat, c.lon);
+      return { c, d };
+    });
+    if (state.filters.cities.size) liste = liste.filter((x) => state.filters.cities.has(x.c.city));
+    if (q) liste = liste.filter((x) => foldTr(x.c.ad + " " + x.c.city + " " + (x.c.district || "")).includes(q));
+    if (state.nearby.active && state.nearby.lat !== null) {
+      if (state.nearby.radiusKm > 0) liste = liste.filter((x) => x.d <= state.nearby.radiusKm);
+      liste.sort((a, b) => a.d - b.d);
+    } else {
+      liste.sort((a, b) => b.c.skor - a.c.skor);
+    }
+    const toplam = liste.length;
+    liste = liste.slice(0, 80);
+    if (!liste.length) {
+      ul.innerHTML = '<li class="kume-sub" style="padding:10px">Bu süzgeçle küme bulunamadı.</li>';
+      return;
+    }
+    ul.innerHTML = liste.map((x, i) => {
+      const c = x.c;
+      const mz = c.mzk ? ` · 🎫 ${c.mzk}` : "";
+      const dist = x.d !== null ? ` · ${x.d.toFixed(1)} km` : "";
+      const yer = c.district ? `${c.city} / ${c.district}` : c.city;
+      return `<li class="kume-item" data-i="${i}"><div class="kume-title">${escapeHtml(c.ad)}</div>
+        <div class="kume-sub">${escapeHtml(yer)} · ${c.n} yer · yürüyüş ${formatDuration(c.yuruyus_dk)} · önemli yerler ${formatDuration(c.ziyaret_dk)}${mz}${dist}</div></li>`;
+    }).join("") + (toplam > 80 ? `<li class="kume-sub" style="padding:10px">+${toplam - 80} küme daha var, aramayı daralt.</li>` : "");
+    ul.querySelectorAll(".kume-item").forEach((li) => {
+      li.addEventListener("click", () => kumeSec(liste[Number(li.dataset.i)].c));
+    });
+  }
+
+  async function initKume() {
+    state.kumeler = [];
+    state.kumeSet = null;
+    const btn = document.getElementById("kumeBtn");
+    try {
+      const res = await fetch("./data/kumeler.json");
+      if (!res.ok) throw new Error("yok");
+      state.kumeler = await res.json();
+    } catch (e) {
+      btn.classList.add("hidden");
+      return;
+    }
+    btn.addEventListener("click", () => {
+      const p = document.getElementById("kumePanel");
+      p.classList.toggle("hidden");
+      if (!p.classList.contains("hidden")) kumeListele();
+    });
+    document.getElementById("kumeSearch").addEventListener("input", kumeListele);
+    document.getElementById("kumeClearBtn").addEventListener("click", () => kumeKapat(true));
   }
 
   // Test ve hata ayıklama için salt okunur yardımcı

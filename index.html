@@ -82,6 +82,18 @@
           <button id="clearNearbyBtn" type="button" class="btn btn-ghost btn-sm hidden">Konumu kapat</button>
           <span id="nearbyMsg" class="nearby-msg"></span>
         </div>
+        <div class="nearby-bar">
+          <button id="kumeBtn" type="button" class="btn btn-outline btn-sm">🚶 Yürünebilir gezi kümeleri</button>
+        </div>
+        <div id="kumePanel" class="kume-panel hidden">
+          <input id="kumeSearch" type="search" class="kume-search" placeholder="İl veya yer adı (ör. gaziantep, sultanahmet)..." autocomplete="off">
+          <p class="kume-help">Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki yer grupları. Birine dokun, sadece o bölgeyi gör.</p>
+          <ul id="kumeList" class="kume-list"></ul>
+        </div>
+        <div id="kumeBanner" class="kume-banner hidden">
+          <span id="kumeBannerText"></span>
+          <button id="kumeClearBtn" type="button" class="link-btn">✕ Kümeyi kapat</button>
+        </div>
 
         <!-- Süre kısayolları -->
         <div class="quick-bar">

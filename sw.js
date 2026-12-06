@@ -1,4 +1,4 @@
-const CACHE_SURUMU = "v8";
+const CACHE_SURUMU = "v9";
 const CACHE_ADI = `gezi-planlayici-${CACHE_SURUMU}`;
 
 const ONBELLEK_DOSYALARI = [
@@ -8,6 +8,7 @@ const ONBELLEK_DOSYALARI = [
   "./app.js",
   "./manifest.webmanifest",
   "./data/yerler.json",
+  "./data/kumeler.json",
   "./vendor/leaflet.css",
   "./vendor/leaflet.js",
   "./vendor/MarkerCluster.css",
