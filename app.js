@@ -200,6 +200,7 @@
       together: "",
       showUnimportantMounds: false,
       showHidden: false,
+      onlyMuzekart: false,
     },
     nearby: {
       active: false,
@@ -268,6 +269,7 @@
     if (isDefaultHidden(place)) return false;
 
     const f = state.filters;
+    if (f.onlyMuzekart && place.muzekart !== "evet") return false;
     if (f.search) {
       const q = foldTr(f.search);
       if (!place._foldedName.includes(q) && !place._foldedCity.includes(q)) return false;
@@ -353,6 +355,7 @@
     if (f.together) count++;
     if (f.showUnimportantMounds) count++;
     if (f.showHidden) count++;
+    if (f.onlyMuzekart) count++;
 
     const badge = document.getElementById("activeFilterBadge");
     const clearInline = document.getElementById("clearFiltersInlineBtn");
@@ -524,6 +527,8 @@
         ? `<span class="hidden-reason-tag">${escapeHtml(place.gizli_sebep)}</span>`
         : "";
 
+    const mzTag = place.muzekart === "evet" ? `<span class="mzk-tag" title="Müzekart ile girilebilir">🎫 Müzekart</span>` : "";
+
     const distTag =
       place._distKm !== null && place._distKm !== undefined
         ? `<span class="dist-tag">${place._distKm.toFixed(1)} km</span>`
@@ -534,6 +539,7 @@
         <div class="place-item-title">
           <span>${meta.icon}</span>
           <span>${escapeHtml(place.name)}</span>
+          ${mzTag}
           ${hiddenTag}
         </div>
         <div class="place-item-sub">
@@ -1278,6 +1284,8 @@ ${folders}
       state.filters.together = "";
       state.filters.showUnimportantMounds = false;
       state.filters.showHidden = false;
+      state.filters.onlyMuzekart = false;
+      document.getElementById("onlyMuzekart").checked = false;
       document.getElementById("showUnimportantMounds").checked = false;
       document.getElementById("showHiddenRecords").checked = false;
       applyFiltersAndRender();
@@ -1314,6 +1322,10 @@ ${folders}
     });
 
     // Anahtarlar
+    document.getElementById("onlyMuzekart").addEventListener("change", (e) => {
+      state.filters.onlyMuzekart = e.target.checked;
+      applyFiltersAndRender();
+    });
     document.getElementById("showUnimportantMounds").addEventListener("change", (e) => {
       state.filters.showUnimportantMounds = e.target.checked;
       applyFiltersAndRender();
