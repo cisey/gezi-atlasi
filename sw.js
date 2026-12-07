@@ -1,4 +1,4 @@
-const CACHE_SURUMU = "v67";
+const CACHE_SURUMU = "v68";
 const CACHE_ADI = `gezi-planlayici-${CACHE_SURUMU}`;
 
 const ONBELLEK_DOSYALARI = [
