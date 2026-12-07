@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cisey.github.io/gezi-planlayici/sitemap.xml

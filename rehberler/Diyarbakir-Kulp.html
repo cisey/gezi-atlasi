@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Kulp (Diyarbakır) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Diyarbakır Kulp&#x27;ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Diyarbakir-Kulp.html">
+<meta property="og:title" content="Kulp (Diyarbakır) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Diyarbakır Kulp&#x27;ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Diyarbakir-Kulp.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Kulp (Diyarbakır) Gezilecek Yerler · Puanlı Rehber", "description": "Diyarbakır Kulp'ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 3, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Kefrum Kalesi", "url": "https://www.google.com/maps/search/Kefrum%20Kalesi%20Diyarbak%C4%B1r/@38.4294827,41.093149,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Silvan Barajı ve Hidroelektrik Santrali", "url": "https://www.google.com/maps/search/Silvan%20Baraj%C4%B1%20ve%20Hidroelektrik%20Santrali%20Diyarbak%C4%B1r/@38.29371,41.02194,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Mala Boto", "url": "https://www.google.com/maps/search/Mala%20Boto%20Diyarbak%C4%B1r/@38.357242,41.021877,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Diyarbakir.html">← Diyarbakır</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Kulp · Diyarbakır</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">3</span> yer · 1 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Diyarbakır · Diğer İlçeler (14)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Diyarbakir-Bismil.html">Bismil <span>(15)</span></a><a class="ilce-chip" href="./Diyarbakir-Dicle.html">Dicle <span>(1)</span></a><a class="ilce-chip" href="./Diyarbakir-Ergani.html">Ergani <span>(2)</span></a><a class="ilce-chip" href="./Diyarbakir-Egil.html">Eğil <span>(6)</span></a><a class="ilce-chip" href="./Diyarbakir-Hazro.html">Hazro <span>(1)</span></a><a class="ilce-chip" href="./Diyarbakir-Kayapinar.html">Kayapınar <span>(1)</span></a><a class="ilce-chip" href="./Diyarbakir-Kocakoy.html">Kocaköy <span>(1)</span></a><a class="ilce-chip aktif" href="./Diyarbakir-Kulp.html">Kulp <span>(3)</span></a><a class="ilce-chip" href="./Diyarbakir-Lice.html">Lice <span>(5)</span></a><a class="ilce-chip" href="./Diyarbakir-Silvan.html">Silvan <span>(9)</span></a><a class="ilce-chip" href="./Diyarbakir-Sur.html">Sur <span>(34)</span></a><a class="ilce-chip" href="./Diyarbakir-Yenisehir.html">Yenişehir <span>(4)</span></a><a class="ilce-chip" href="./Diyarbakir-Cermik.html">Çermik <span>(5)</span></a><a class="ilce-chip" href="./Diyarbakir-Cinar.html">Çınar <span>(7)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/Kefrum%20Kalesi%20Diyarbak%C4%B1r/@38.4294827,41.093149,17z">Kefrum Kalesi</a> (Kale · ★ 4.8 · 140 yorum)</li><li><a href="https://www.google.com/maps/search/Silvan%20Baraj%C4%B1%20ve%20Hidroelektrik%20Santrali%20Diyarbak%C4%B1r/@38.29371,41.02194,17z">Silvan Barajı ve Hidroelektrik Santrali</a> (Göl / Baraj)</li><li><a href="https://www.google.com/maps/search/Mala%20Boto%20Diyarbak%C4%B1r/@38.357242,41.021877,17z">Mala Boto</a> (Mağara)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Kefrum Kalesi","d":"Kulp","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":4.8,"y":140,"sc":4.589,"la":38.42948,"lo":41.09315,"l":"https://www.google.com/maps/search/Kefrum%20Kalesi%20Diyarbak%C4%B1r/@38.4294827,41.093149,17z","wt":2.0},{"n":"Silvan Barajı ve Hidroelektrik Santrali","d":"Kulp","g":"Doğa","t":"Göl / Baraj","s":"30-60 dk","w":"https://tr.wikipedia.org/wiki/Silvan_Baraj%C4%B1_ve_Hidroelektrik_Santrali","la":38.29371,"lo":41.02194,"l":"https://www.google.com/maps/search/Silvan%20Baraj%C4%B1%20ve%20Hidroelektrik%20Santrali%20Diyarbak%C4%B1r/@38.29371,41.02194,17z","wt":2.0},{"n":"Mala Boto","d":"Kulp","g":"Doğa","t":"Mağara","s":"45-90 dk","la":38.35724,"lo":41.02188,"l":"https://www.google.com/maps/search/Mala%20Boto%20Diyarbak%C4%B1r/@38.357242,41.021877,17z","wt":0.5}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Çatak (Van) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Van Çatak&#x27;ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Van-Catak.html">
+<meta property="og:title" content="Çatak (Van) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Van Çatak&#x27;ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Van-Catak.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Çatak (Van) Gezilecek Yerler · Puanlı Rehber", "description": "Van Çatak'ta gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 3, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Muhammed Teyyar Türbesi", "url": "https://www.google.com/maps/search/Muhammed%20Teyyar%20T%C3%BCrbesi%20Van/@38.142128,43.174179,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Karataş Çukurları", "url": "https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.855833,42.926667,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Karataş Çukurları", "url": "https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.851667,42.877222,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Van.html">← Van</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Çatak · Van</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">3</span> yer · 0 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Van · Diğer İlçeler (12)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Van-Bahcesaray.html">Bahçesaray <span>(6)</span></a><a class="ilce-chip" href="./Van-Baskale.html">Başkale <span>(4)</span></a><a class="ilce-chip" href="./Van-Edremit.html">Edremit <span>(4)</span></a><a class="ilce-chip" href="./Van-Ercis.html">Erciş <span>(6)</span></a><a class="ilce-chip" href="./Van-Gevas.html">Gevaş <span>(10)</span></a><a class="ilce-chip" href="./Van-Gurpinar.html">Gürpınar <span>(8)</span></a><a class="ilce-chip" href="./Van-Ipekyolu.html">İpekyolu <span>(18)</span></a><a class="ilce-chip" href="./Van-Muradiye.html">Muradiye <span>(10)</span></a><a class="ilce-chip" href="./Van-Saray.html">Saray <span>(1)</span></a><a class="ilce-chip" href="./Van-Tusba.html">Tuşba <span>(11)</span></a><a class="ilce-chip aktif" href="./Van-Catak.html">Çatak <span>(3)</span></a><a class="ilce-chip" href="./Van-Ozalp.html">Özalp <span>(2)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/Muhammed%20Teyyar%20T%C3%BCrbesi%20Van/@38.142128,43.174179,17z">Muhammed Teyyar Türbesi</a> (Türbe / Mezar)</li><li><a href="https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.855833,42.926667,17z">Karataş Çukurları</a> (Doğa (Nehir/Vadi))</li><li><a href="https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.851667,42.877222,17z">Karataş Çukurları</a> (Doğa)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Muhammed Teyyar Türbesi","d":"Çatak","g":"Dini ve Mezar","t":"Türbe / Mezar","s":"10-20 dk","img":"https://upload.wikimedia.org/wikipedia/commons/9/9e/Muhammed_Teyyar_Trbesi_1761631892.jpg","la":38.14213,"lo":43.17418,"l":"https://www.google.com/maps/search/Muhammed%20Teyyar%20T%C3%BCrbesi%20Van/@38.142128,43.174179,17z","wt":2.5},{"n":"Karataş Çukurları","d":"Çatak","g":"Doğa","t":"Doğa (Nehir/Vadi)","s":"30-60 dk","la":37.85583,"lo":42.92667,"l":"https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.855833,42.926667,17z","wt":2.0},{"n":"Karataş Çukurları","d":"Çatak","g":"Doğa","t":"Doğa","s":"30-60 dk","la":37.85167,"lo":42.87722,"l":"https://www.google.com/maps/search/Karata%C5%9F%20%C3%87ukurlar%C4%B1%20Van/@37.851667,42.877222,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

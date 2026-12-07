@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Akçakoca (Düzce) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Düzce Akçakoca&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Duzce-Akcakoca.html">
+<meta property="og:title" content="Akçakoca (Düzce) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Düzce Akçakoca&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Duzce-Akcakoca.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Akçakoca (Düzce) Gezilecek Yerler · Puanlı Rehber", "description": "Düzce Akçakoca'da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 6, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Dia", "url": "https://www.google.com/maps/place/Dia+Dias+PILATES+STUDIO/data=!4m7!3m6!1s0x409db3eef1552d6d:0x4e21b3604bf1c41f!8m2!3d41.0884216!4d31.1146608!16s%2Fg%2F11rtf3m3v2!19sChIJbS1V8e6znUARH8TxS2CzIU4"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Fakıllı Mağarası", "url": "https://www.google.com/maps/search/Fak%C4%B1ll%C4%B1%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.0527342,31.1767662,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Ceneviz Kalesi", "url": "https://www.google.com/maps/search/Ceneviz%20Kalesi%20D%C3%BCzce/@41.0861328,31.0924927,17z"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "TouristAttraction", "name": "Akçakoca Kalesi", "url": "https://www.google.com/maps/search/Ak%C3%A7akoca%20Kalesi%20D%C3%BCzce/@41.0861,31.0928,17z"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "TouristAttraction", "name": "Lillium", "url": "https://www.google.com/maps/search/Lillium%20D%C3%BCzce/@41.09037,31.186582,17z"}}, {"@type": "ListItem", "position": 6, "item": {"@type": "TouristAttraction", "name": "Fok Mağarası", "url": "https://www.google.com/maps/search/Fok%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.080278,31.098611,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Duzce.html">← Düzce</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Akçakoca · Düzce</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">6</span> yer · 3 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Düzce · Diğer İlçeler (4)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip aktif" href="./Duzce-Akcakoca.html">Akçakoca <span>(6)</span></a><a class="ilce-chip" href="./Duzce-Merkez.html">Merkez <span>(7)</span></a><a class="ilce-chip" href="./Duzce-Yigilca.html">Yığılca <span>(1)</span></a><a class="ilce-chip" href="./Duzce-Cilimli.html">Çilimli <span>(1)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/place/Dia+Dias+PILATES+STUDIO/data=!4m7!3m6!1s0x409db3eef1552d6d:0x4e21b3604bf1c41f!8m2!3d41.0884216!4d31.1146608!16s%2Fg%2F11rtf3m3v2!19sChIJbS1V8e6znUARH8TxS2CzIU4">Dia</a> (Antik Kent / Ören Yeri · ★ 5.0 · 91 yorum)</li><li><a href="https://www.google.com/maps/search/Fak%C4%B1ll%C4%B1%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.0527342,31.1767662,17z">Fakıllı Mağarası</a> (Mağara · ★ 4.3 · 2702 yorum)</li><li><a href="https://www.google.com/maps/search/Ceneviz%20Kalesi%20D%C3%BCzce/@41.0861328,31.0924927,17z">Ceneviz Kalesi</a> (Kale · ★ 4.1 · 4321 yorum)</li><li><a href="https://www.google.com/maps/search/Ak%C3%A7akoca%20Kalesi%20D%C3%BCzce/@41.0861,31.0928,17z">Akçakoca Kalesi</a> (Kale)</li><li><a href="https://www.google.com/maps/search/Lillium%20D%C3%BCzce/@41.09037,31.186582,17z">Lillium</a> (Antik Kent / Ören Yeri)</li><li><a href="https://www.google.com/maps/search/Fok%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.080278,31.098611,17z">Fok Mağarası</a> (Mağara)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Fakıllı Mağarası","d":"Akçakoca","g":"Doğa","t":"Mağara","s":"45-90 dk","p":4.3,"y":2702,"sc":4.295,"img":"https://upload.wikimedia.org/wikipedia/commons/f/f4/FAKILLI_CAVE%2C_Ak%C3%A7akoca%2C_D%C3%BCzce%2CTurkey_-_Murat_%C3%96zsoy_07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":41.05273,"lo":31.17677,"l":"https://www.google.com/maps/search/Fak%C4%B1ll%C4%B1%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.0527342,31.1767662,17z","wt":2.5},{"n":"Ceneviz Kalesi","d":"Akçakoca","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":4.1,"y":4321,"sc":4.099,"img":"https://upload.wikimedia.org/wikipedia/commons/8/8b/Ceneviz_Kalesi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":41.08613,"lo":31.09249,"l":"https://www.google.com/maps/search/Ceneviz%20Kalesi%20D%C3%BCzce/@41.0861328,31.0924927,17z","wt":1.0},{"n":"Dia","d":"Akçakoca","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","p":5.0,"y":91,"sc":4.645,"w":"https://tr.wikipedia.org/wiki/Dia_(Bitinya)","la":41.0875,"lo":31.12381,"l":"https://www.google.com/maps/place/Dia+Dias+PILATES+STUDIO/data=!4m7!3m6!1s0x409db3eef1552d6d:0x4e21b3604bf1c41f!8m2!3d41.0884216!4d31.1146608!16s%2Fg%2F11rtf3m3v2!19sChIJbS1V8e6znUARH8TxS2CzIU4","wt":2.0},{"n":"Lillium","d":"Akçakoca","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","w":"https://tr.wikipedia.org/wiki/Lillium","la":41.09037,"lo":31.18658,"l":"https://www.google.com/maps/search/Lillium%20D%C3%BCzce/@41.09037,31.186582,17z","wt":2.0},{"n":"Akçakoca Kalesi","d":"Akçakoca","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","w":"https://tr.wikipedia.org/wiki/Ak%C3%A7akoca_Kalesi","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Ak%C3%A7akoca_Ceneviz_Kalesi_mesire_yeri.jpeg/1920px-Ak%C3%A7akoca_Ceneviz_Kalesi_mesire_yeri.jpeg","la":41.0861,"lo":31.0928,"l":"https://www.google.com/maps/search/Ak%C3%A7akoca%20Kalesi%20D%C3%BCzce/@41.0861,31.0928,17z","wt":2.5},{"n":"Fok Mağarası","d":"Akçakoca","g":"Doğa","t":"Mağara","s":"45-90 dk","la":41.08028,"lo":31.09861,"l":"https://www.google.com/maps/search/Fok%20Ma%C4%9Faras%C4%B1%20D%C3%BCzce/@41.080278,31.098611,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

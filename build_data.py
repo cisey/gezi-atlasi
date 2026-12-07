@@ -103,11 +103,78 @@ def ilce_duzelt(d):
     if not d:
         return ""
     d = d.strip()
+    fl = fold(d)
+    if fl in ("prince islands", "princes islands", "princes' islands", "adalar district"):
+        return "Adalar"
+    if fl in ("central", "merkez ilce"):
+        return "Merkez"
     if re.search(r"\bmerkez( ilçe)?\)?$", tr_lower(d)):
         return "Merkez"
     if d == d.upper() and any(c.isalpha() for c in d):
         return " ".join(w[:1].upper() + tr_lower(w[1:]) if w[:1] != "İ" else "İ" + tr_lower(w[1:]) for w in d.split())
     return d
+
+
+def _nokta_poligonda(lon, lat, ring):
+    inside = False
+    n = len(ring)
+    if n < 3:
+        return False
+    j = n - 1
+    for i in range(n):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if ((yi > lat) != (yj > lat)) and (lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def eksik_ilceleri_doldur(cikti):
+    """ADM2.geojson ilçe sınırlarını kullanarak ilçe bilgisi boş kayıtlara ilçe atar."""
+    adm2_yol = r"C:\Users\Kahveci\projeler\local-radar\sinir_verisi\ADM2.geojson"
+    if not os.path.exists(adm2_yol):
+        return 0
+    try:
+        with open(adm2_yol, encoding="utf-8") as f:
+            gj = json.load(f)
+    except Exception:
+        return 0
+
+    poligonlar = []
+    for feat in gj.get("features", []):
+        ad = ((feat.get("properties") or {}).get("shapeName") or "").strip()
+        geom = feat.get("geometry") or {}
+        gtype = geom.get("type")
+        coords = geom.get("coordinates") or []
+        parts = [coords] if gtype == "Polygon" else (coords if gtype == "MultiPolygon" else [])
+        for part in parts:
+            if not part or not part[0]:
+                continue
+            outer = part[0]
+            xs = [pt[0] for pt in outer]
+            ys = [pt[1] for pt in outer]
+            holes = part[1:] if len(part) > 1 else []
+            poligonlar.append((min(xs), min(ys), max(xs), max(ys), outer, holes, ad))
+
+    doldurulan = 0
+    for k in cikti:
+        if k.get("district"):
+            continue
+        lat, lon = k.get("lat"), k.get("lon")
+        if not isinstance(lat, (int, float)) or not isinstance(lon, (int, float)):
+            continue
+        for minx, miny, maxx, maxy, outer, holes, ad in poligonlar:
+            if minx <= lon <= maxx and miny <= lat <= maxy and _nokta_poligonda(lon, lat, outer):
+                if any(_nokta_poligonda(lon, lat, h) for h in holes):
+                    continue
+                ilce_ad = "Merkez" if fold(ad) == fold(k.get("city", "")) else ilce_duzelt(ad)
+                if ilce_ad:
+                    k["district"] = ilce_ad
+                    doldurulan += 1
+                break
+    print(f"ADM2 sınırlarından boş ilçe doldurulan kayıt: {doldurulan}")
+    return doldurulan
 
 
 def gorsel_temizle(url):
@@ -598,6 +665,8 @@ def main():
         if kayit["kaynak"] == "ek_yer" or rid in ("2621", "osm-way-1138701021"):
             kayit["onem"] = ""
         cikti.append(kayit)
+
+    eksik_ilceleri_doldur(cikti)
 
     # Müzekart (kimlik eşleşmesi)
     if mz_idler or mz_eksik:

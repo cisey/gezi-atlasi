@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ulukisla (Niğde) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Niğde Ulukisla&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Nigde-Ulukisla.html">
+<meta property="og:title" content="Ulukisla (Niğde) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Niğde Ulukisla&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Nigde-Ulukisla.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Ulukisla (Niğde) Gezilecek Yerler · Puanlı Rehber", "description": "Niğde Ulukisla'da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 6, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Faustinopolis", "url": "https://www.google.com/maps/search/Faustinopolis%20Ni%C4%9Fde/@37.65833333,34.72361111,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Loulon", "url": "https://www.google.com/maps/search/Loulon%20Ni%C4%9Fde/@37.5830383,34.6985321,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Zeyve Höyük", "url": "https://www.google.com/maps/search/Zeyve%20H%C3%B6y%C3%BCk%20Ni%C4%9Fde/@37.51444444,34.57944444,17z"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "TouristAttraction", "name": "Tynna", "url": "https://www.google.com/maps/search/Tynna%20Ni%C4%9Fde/@37.520926,34.564162,17z"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "TouristAttraction", "name": "Gökçe Çukurlar", "url": "https://www.google.com/maps/search/G%C3%B6k%C3%A7e%20%C3%87ukurlar%20Ni%C4%9Fde/@37.518056,34.528333,17z"}}, {"@type": "ListItem", "position": 6, "item": {"@type": "TouristAttraction", "name": "Eski Porsuk", "url": "https://www.google.com/maps/search/Eski%20Porsuk%20Ni%C4%9Fde/@37.5370841,34.5671178,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Nigde.html">← Niğde</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Ulukisla · Niğde</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">6</span> yer · 2 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Niğde · Diğer İlçeler (6)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Nigde-Altunhisar.html">Altunhisar <span>(3)</span></a><a class="ilce-chip" href="./Nigde-Bor.html">Bor <span>(8)</span></a><a class="ilce-chip" href="./Nigde-Merkez.html">Merkez <span>(21)</span></a><a class="ilce-chip aktif" href="./Nigde-Ulukisla.html">Ulukisla <span>(6)</span></a><a class="ilce-chip" href="./Nigde-Camardi.html">Çamardı <span>(1)</span></a><a class="ilce-chip" href="./Nigde-Ciftlik.html">Çiftlik <span>(4)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/Faustinopolis%20Ni%C4%9Fde/@37.65833333,34.72361111,17z">Faustinopolis</a> (Antik Kent / Ören Yeri · ★ 4.8 · 9 yorum)</li><li><a href="https://www.google.com/maps/search/Loulon%20Ni%C4%9Fde/@37.5830383,34.6985321,17z">Loulon</a> (Kale · ★ 5.0 · 3 yorum)</li><li><a href="https://www.google.com/maps/search/Zeyve%20H%C3%B6y%C3%BCk%20Ni%C4%9Fde/@37.51444444,34.57944444,17z">Zeyve Höyük</a> (Höyük)</li><li><a href="https://www.google.com/maps/search/Tynna%20Ni%C4%9Fde/@37.520926,34.564162,17z">Tynna</a> (Antik Kent / Ören Yeri)</li><li><a href="https://www.google.com/maps/search/G%C3%B6k%C3%A7e%20%C3%87ukurlar%20Ni%C4%9Fde/@37.518056,34.528333,17z">Gökçe Çukurlar</a> (Doğa)</li><li><a href="https://www.google.com/maps/search/Eski%20Porsuk%20Ni%C4%9Fde/@37.5370841,34.5671178,17z">Eski Porsuk</a> (Antik Kent / Ören Yeri)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Eski Porsuk","d":"Ulukisla","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","la":37.53708,"lo":34.56712,"l":"https://www.google.com/maps/search/Eski%20Porsuk%20Ni%C4%9Fde/@37.5370841,34.5671178,17z","wt":0.5},{"n":"Faustinopolis","d":"Ulukisla","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","p":4.8,"y":9,"sc":4.122,"w":"https://tr.wikipedia.org/wiki/Faustinopolis","la":37.65833,"lo":34.72361,"l":"https://www.google.com/maps/search/Faustinopolis%20Ni%C4%9Fde/@37.65833333,34.72361111,17z","wt":2.0},{"n":"Tynna","d":"Ulukisla","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","la":37.52093,"lo":34.56416,"l":"https://www.google.com/maps/search/Tynna%20Ni%C4%9Fde/@37.520926,34.564162,17z","wt":2.0},{"n":"Zeyve Höyük","d":"Ulukisla","g":"Arkeoloji","t":"Höyük","s":"15-30 dk","dn":"Demir Çağı / Hitit-Asur","w":"https://tr.wikipedia.org/wiki/Zeyve_H%C3%B6y%C3%BCk","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Porsuk_H%C3%B6y%C3%BCk02.jpg/1920px-Porsuk_H%C3%B6y%C3%BCk02.jpg","la":37.51444,"lo":34.57944,"l":"https://www.google.com/maps/search/Zeyve%20H%C3%B6y%C3%BCk%20Ni%C4%9Fde/@37.51444444,34.57944444,17z","wt":2.5},{"n":"Loulon","d":"Ulukisla","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":5.0,"y":3,"sc":4.057,"dn":"Bizans / Erken İslam","w":"https://tr.wikipedia.org/wiki/Lulua_Kalesi","la":37.58304,"lo":34.69853,"l":"https://www.google.com/maps/search/Loulon%20Ni%C4%9Fde/@37.5830383,34.6985321,17z","wt":2.0},{"n":"Gökçe Çukurlar","d":"Ulukisla","g":"Doğa","t":"Doğa","s":"30-60 dk","la":37.51806,"lo":34.52833,"l":"https://www.google.com/maps/search/G%C3%B6k%C3%A7e%20%C3%87ukurlar%20Ni%C4%9Fde/@37.518056,34.528333,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

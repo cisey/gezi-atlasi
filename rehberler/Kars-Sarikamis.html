@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sarıkamış (Kars) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Kars Sarıkamış&#x27;te gezilecek 4 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Kars-Sarikamis.html">
+<meta property="og:title" content="Sarıkamış (Kars) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Kars Sarıkamış&#x27;te gezilecek 4 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Kars-Sarikamis.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Sarıkamış (Kars) Gezilecek Yerler · Puanlı Rehber", "description": "Kars Sarıkamış'te gezilecek 4 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 4, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Sürgütüs Zivin Kalesi", "url": "https://www.google.com/maps/search/S%C3%BCrg%C3%BCt%C3%BCs%20Zivin%20Kalesi%20Kars/@40.234624,42.275434,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Süngütaşı Zivin Kalesi", "url": "https://www.google.com/maps/search/S%C3%BCng%C3%BCta%C5%9F%C4%B1%20Zivin%20Kalesi%20Kars/@40.2140999,42.2467995,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Micingerd Kalesi, Sarıkamış", "url": "https://www.google.com/maps/search/Micingerd%20Kalesi%20Sar%C4%B1kam%C4%B1%C5%9F%20Kars/@40.1947212,42.3692398,17z"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "TouristAttraction", "name": "Mağara Dağı (Kars)", "url": "https://www.google.com/maps/search/Ma%C4%9Fara%20Da%C4%9F%C4%B1%20Kars/@40.1483,42.6492,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Kars.html">← Kars</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Sarıkamış · Kars</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">4</span> yer · 2 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Kars · Diğer İlçeler (8)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Kars-Akyaka.html">Akyaka <span>(5)</span></a><a class="ilce-chip" href="./Kars-Arpacay.html">Arpaçay <span>(4)</span></a><a class="ilce-chip" href="./Kars-Digor.html">Digor <span>(13)</span></a><a class="ilce-chip" href="./Kars-Kagizman.html">Kağızman <span>(6)</span></a><a class="ilce-chip" href="./Kars-Merkez.html">Merkez <span>(31)</span></a><a class="ilce-chip aktif" href="./Kars-Sarikamis.html">Sarıkamış <span>(4)</span></a><a class="ilce-chip" href="./Kars-Selim.html">Selim <span>(1)</span></a><a class="ilce-chip" href="./Kars-Susuz.html">Susuz <span>(1)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/S%C3%BCrg%C3%BCt%C3%BCs%20Zivin%20Kalesi%20Kars/@40.234624,42.275434,17z">Sürgütüs Zivin Kalesi</a> (Kale · ★ 5.0 · 4 yorum)</li><li><a href="https://www.google.com/maps/search/S%C3%BCng%C3%BCta%C5%9F%C4%B1%20Zivin%20Kalesi%20Kars/@40.2140999,42.2467995,17z">Süngütaşı Zivin Kalesi</a> (Kale · ★ 5.0 · 4 yorum)</li><li><a href="https://www.google.com/maps/search/Micingerd%20Kalesi%20Sar%C4%B1kam%C4%B1%C5%9F%20Kars/@40.1947212,42.3692398,17z">Micingerd Kalesi, Sarıkamış</a> (Kale)</li><li><a href="https://www.google.com/maps/search/Ma%C4%9Fara%20Da%C4%9F%C4%B1%20Kars/@40.1483,42.6492,17z">Mağara Dağı (Kars)</a> (Mağara)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Sürgütüs Zivin Kalesi","d":"Sarıkamış","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":5.0,"y":4,"sc":4.074,"la":40.23462,"lo":42.27543,"l":"https://www.google.com/maps/search/S%C3%BCrg%C3%BCt%C3%BCs%20Zivin%20Kalesi%20Kars/@40.234624,42.275434,17z","wt":2.0},{"n":"Micingerd Kalesi, Sarıkamış","d":"Sarıkamış","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","la":40.19472,"lo":42.36924,"l":"https://www.google.com/maps/search/Micingerd%20Kalesi%20Sar%C4%B1kam%C4%B1%C5%9F%20Kars/@40.1947212,42.3692398,17z","wt":2.0},{"n":"Süngütaşı Zivin Kalesi","d":"Sarıkamış","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":5.0,"y":4,"sc":4.074,"la":40.2141,"lo":42.2468,"l":"https://www.google.com/maps/search/S%C3%BCng%C3%BCta%C5%9F%C4%B1%20Zivin%20Kalesi%20Kars/@40.2140999,42.2467995,17z","wt":2.0},{"n":"Mağara Dağı (Kars)","d":"Sarıkamış","g":"Doğa","t":"Mağara","s":"45-90 dk","la":40.1483,"lo":42.6492,"l":"https://www.google.com/maps/search/Ma%C4%9Fara%20Da%C4%9F%C4%B1%20Kars/@40.1483,42.6492,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

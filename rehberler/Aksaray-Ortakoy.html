@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Ortaköy (Aksaray) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Aksaray Ortaköy&#x27;da gezilecek 5 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Aksaray-Ortakoy.html">
+<meta property="og:title" content="Ortaköy (Aksaray) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Aksaray Ortaköy&#x27;da gezilecek 5 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Aksaray-Ortakoy.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Ortaköy (Aksaray) Gezilecek Yerler · Puanlı Rehber", "description": "Aksaray Ortaköy'da gezilecek 5 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 5, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Yunus Emre Türbesi", "url": "https://www.google.com/maps/place/Yunus+Emre+T%C3%BCrbesi/data=!4m7!3m6!1s0x14d596e48f162aed:0x5d53d9c406fac35d!8m2!3d38.8101418!4d34.2121926!16s%2Fg%2F113f56108!19sChIJ7SoWj-SW1RQRXcP6BsTZU10"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Nyssa", "url": "https://www.google.com/maps/search/Nyssa%20Aksaray/@38.954295,33.959229,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Ersele Höyük", "url": "https://www.google.com/maps/search/Ersele%20H%C3%B6y%C3%BCk%20Aksaray/@38.679821,34.2148402,17z"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "TouristAttraction", "name": "Nitazi", "url": "https://www.google.com/maps/search/Nitazi%20Aksaray/@38.709571,33.912591,17z"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "TouristAttraction", "name": "Sinandı Kalesi", "url": "https://www.google.com/maps/search/Sinand%C4%B1%20Kalesi%20Aksaray/@38.6738701,33.9929657,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Aksaray.html">← Aksaray</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Ortaköy · Aksaray</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">5</span> yer · 2 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Aksaray · Diğer İlçeler (6)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Aksaray-Eskil.html">Eskil <span>(2)</span></a><a class="ilce-chip" href="./Aksaray-Gulagac.html">Gülağaç <span>(6)</span></a><a class="ilce-chip" href="./Aksaray-Guzelyurt.html">Güzelyurt <span>(31)</span></a><a class="ilce-chip" href="./Aksaray-Merkez.html">Merkez <span>(20)</span></a><a class="ilce-chip aktif" href="./Aksaray-Ortakoy.html">Ortaköy <span>(5)</span></a><a class="ilce-chip" href="./Aksaray-Sultanhani.html">Sultanhanı <span>(1)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/place/Yunus+Emre+T%C3%BCrbesi/data=!4m7!3m6!1s0x14d596e48f162aed:0x5d53d9c406fac35d!8m2!3d38.8101418!4d34.2121926!16s%2Fg%2F113f56108!19sChIJ7SoWj-SW1RQRXcP6BsTZU10">Yunus Emre Türbesi</a> (Türbe / Mezar · ★ 4.8 · 231 yorum)</li><li><a href="https://www.google.com/maps/search/Nyssa%20Aksaray/@38.954295,33.959229,17z">Nyssa</a> (Höyük / Arkeolojik Alan · ★ 5.0 · 2 yorum)</li><li><a href="https://www.google.com/maps/search/Ersele%20H%C3%B6y%C3%BCk%20Aksaray/@38.679821,34.2148402,17z">Ersele Höyük</a> (Höyük)</li><li><a href="https://www.google.com/maps/search/Nitazi%20Aksaray/@38.709571,33.912591,17z">Nitazi</a> (Antik Kent / Ören Yeri)</li><li><a href="https://www.google.com/maps/search/Sinand%C4%B1%20Kalesi%20Aksaray/@38.6738701,33.9929657,17z">Sinandı Kalesi</a> (Kale)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Yunus Emre Türbesi","d":"Ortaköy","g":"Dini ve Mezar","t":"Türbe / Mezar","s":"10-20 dk","p":4.8,"y":231,"sc":4.658,"img":"https://upload.wikimedia.org/wikipedia/commons/0/0a/YunusEmreT%C3%BCrbesi_%C3%9Cnye01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":38.80999,"lo":34.21162,"l":"https://www.google.com/maps/place/Yunus+Emre+T%C3%BCrbesi/data=!4m7!3m6!1s0x14d596e48f162aed:0x5d53d9c406fac35d!8m2!3d38.8101418!4d34.2121926!16s%2Fg%2F113f56108!19sChIJ7SoWj-SW1RQRXcP6BsTZU10","wt":1.0},{"n":"Nitazi","d":"Ortaköy","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","w":"https://tr.wikipedia.org/wiki/Nitazi","la":38.70957,"lo":33.91259,"l":"https://www.google.com/maps/search/Nitazi%20Aksaray/@38.709571,33.912591,17z","wt":2.0},{"n":"Ersele Höyük","d":"Ortaköy","g":"Arkeoloji","t":"Höyük","s":"15-30 dk","img":"https://upload.wikimedia.org/wikipedia/commons/c/c7/Ersele_H%C3%B6y%C3%BCk_-_5.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":38.67982,"lo":34.21484,"l":"https://www.google.com/maps/search/Ersele%20H%C3%B6y%C3%BCk%20Aksaray/@38.679821,34.2148402,17z","wt":2.5},{"n":"Nyssa","d":"Ortaköy","g":"Arkeoloji","t":"Höyük / Arkeolojik Alan","s":"15-30 dk","p":5.0,"y":2,"sc":4.038,"w":"https://tr.wikipedia.org/wiki/Nyssa","la":38.9543,"lo":33.95923,"l":"https://www.google.com/maps/search/Nyssa%20Aksaray/@38.954295,33.959229,17z","wt":2.0},{"n":"Sinandı Kalesi","d":"Ortaköy","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","la":38.67387,"lo":33.99297,"l":"https://www.google.com/maps/search/Sinand%C4%B1%20Kalesi%20Aksaray/@38.6738701,33.9929657,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

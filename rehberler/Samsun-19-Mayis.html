@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>19 Mayıs (Samsun) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Samsun 19 Mayıs&#x27;te gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Samsun-19-Mayis.html">
+<meta property="og:title" content="19 Mayıs (Samsun) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Samsun 19 Mayıs&#x27;te gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Samsun-19-Mayis.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "19 Mayıs (Samsun) Gezilecek Yerler · Puanlı Rehber", "description": "Samsun 19 Mayıs'te gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 2, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Naustathmus", "url": "https://www.google.com/maps/search/Naustathmus%20Samsun/@41.497628,36.116602,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Bünyan Sivrisi", "url": "https://www.google.com/maps/search/B%C3%BCnyan%20Sivrisi%20Samsun/@41.359444,35.967778,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Samsun.html">← Samsun</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 19 Mayıs · Samsun</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">2</span> yer · 0 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Samsun · Diğer İlçeler (15)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip aktif" href="./Samsun-19-Mayis.html">19 Mayıs <span>(2)</span></a><a class="ilce-chip" href="./Samsun-Alacam.html">Alaçam <span>(1)</span></a><a class="ilce-chip" href="./Samsun-Atakum.html">Atakum <span>(1)</span></a><a class="ilce-chip" href="./Samsun-Bafra.html">Bafra <span>(9)</span></a><a class="ilce-chip" href="./Samsun-Canik.html">Canik <span>(1)</span></a><a class="ilce-chip" href="./Samsun-Havza.html">Havza <span>(2)</span></a><a class="ilce-chip" href="./Samsun-Ilkadim.html">İlkadım <span>(13)</span></a><a class="ilce-chip" href="./Samsun-Kavak.html">Kavak <span>(4)</span></a><a class="ilce-chip" href="./Samsun-Ladik.html">Ladik <span>(4)</span></a><a class="ilce-chip" href="./Samsun-Salipazari.html">Salıpazarı <span>(3)</span></a><a class="ilce-chip" href="./Samsun-Tekkekoy.html">Tekkeköy <span>(2)</span></a><a class="ilce-chip" href="./Samsun-Terme.html">Terme <span>(3)</span></a><a class="ilce-chip" href="./Samsun-Vezirkopru.html">Vezirköprü <span>(9)</span></a><a class="ilce-chip" href="./Samsun-Yakakent.html">Yakakent <span>(1)</span></a><a class="ilce-chip" href="./Samsun-Carsamba.html">Çarşamba <span>(6)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/Naustathmus%20Samsun/@41.497628,36.116602,17z">Naustathmus</a> (Antik Kent / Ören Yeri)</li><li><a href="https://www.google.com/maps/search/B%C3%BCnyan%20Sivrisi%20Samsun/@41.359444,35.967778,17z">Bünyan Sivrisi</a> (Doğa)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Naustathmus","d":"19 Mayıs","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","w":"https://tr.wikipedia.org/wiki/Naustathmus","la":41.49763,"lo":36.1166,"l":"https://www.google.com/maps/search/Naustathmus%20Samsun/@41.497628,36.116602,17z","wt":2.0},{"n":"Bünyan Sivrisi","d":"19 Mayıs","g":"Doğa","t":"Doğa","s":"30-60 dk","la":41.35944,"lo":35.96778,"l":"https://www.google.com/maps/search/B%C3%BCnyan%20Sivrisi%20Samsun/@41.359444,35.967778,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

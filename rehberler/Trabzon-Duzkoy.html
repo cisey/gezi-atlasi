@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Düzköy (Trabzon) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Trabzon Düzköy&#x27;da gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Trabzon-Duzkoy.html">
+<meta property="og:title" content="Düzköy (Trabzon) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Trabzon Düzköy&#x27;da gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Trabzon-Duzkoy.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Düzköy (Trabzon) Gezilecek Yerler · Puanlı Rehber", "description": "Trabzon Düzköy'da gezilecek 3 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 3, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Çal Mağarası", "url": "https://www.google.com/maps/search/%C3%87al%20Ma%C4%9Faras%C4%B1%20Trabzon/@40.864957,39.379429,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Karaabdal", "url": "https://www.google.com/maps/search/Karaabdal%20Trabzon/@40.8124,39.4299,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Demirli Kalesi", "url": "https://www.google.com/maps/search/Demirli%20Kalesi%20Trabzon/@40.863648,39.378498,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Trabzon.html">← Trabzon</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Düzköy · Trabzon</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">3</span> yer · 1 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Trabzon · Diğer İlçeler (11)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Trabzon-Akcaabat.html">Akçaabat <span>(7)</span></a><a class="ilce-chip" href="./Trabzon-Arakli.html">Araklı <span>(2)</span></a><a class="ilce-chip" href="./Trabzon-Besikduzu.html">Beşikdüzü <span>(2)</span></a><a class="ilce-chip aktif" href="./Trabzon-Duzkoy.html">Düzköy <span>(3)</span></a><a class="ilce-chip" href="./Trabzon-Macka.html">Maçka <span>(18)</span></a><a class="ilce-chip" href="./Trabzon-Of.html">Of <span>(5)</span></a><a class="ilce-chip" href="./Trabzon-Ortahisar.html">Ortahisar <span>(43)</span></a><a class="ilce-chip" href="./Trabzon-Surmene.html">Sürmene <span>(2)</span></a><a class="ilce-chip" href="./Trabzon-Vakfikebir.html">Vakfıkebir <span>(1)</span></a><a class="ilce-chip" href="./Trabzon-Carsibasi.html">Çarşıbaşı <span>(1)</span></a><a class="ilce-chip" href="./Trabzon-Caykara.html">Çaykara <span>(5)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/%C3%87al%20Ma%C4%9Faras%C4%B1%20Trabzon/@40.864957,39.379429,17z">Çal Mağarası</a> (Mağara · ★ 4.5 · 11548 yorum)</li><li><a href="https://www.google.com/maps/search/Karaabdal%20Trabzon/@40.8124,39.4299,17z">Karaabdal</a> (Doğa)</li><li><a href="https://www.google.com/maps/search/Demirli%20Kalesi%20Trabzon/@40.863648,39.378498,17z">Demirli Kalesi</a> (Kale)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Çal Mağarası","d":"Düzköy","g":"Doğa","t":"Mağara","s":"45-90 dk","p":4.5,"y":11548,"sc":4.498,"w":"https://tr.wikipedia.org/wiki/%C3%87al_Ma%C4%9Faras%C4%B1","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Sak%C4%B1zc%C4%B1lar_Asmaalt%C4%B1_%C5%9Eelalesi.jpg/1920px-Sak%C4%B1zc%C4%B1lar_Asmaalt%C4%B1_%C5%9Eelalesi.jpg","la":40.86496,"lo":39.37943,"l":"https://www.google.com/maps/search/%C3%87al%20Ma%C4%9Faras%C4%B1%20Trabzon/@40.864957,39.379429,17z","wt":2.5},{"n":"Karaabdal","d":"Düzköy","g":"Doğa","t":"Doğa","s":"30-60 dk","la":40.8124,"lo":39.4299,"l":"https://www.google.com/maps/search/Karaabdal%20Trabzon/@40.8124,39.4299,17z","wt":2.0},{"n":"Demirli Kalesi","d":"Düzköy","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","la":40.86365,"lo":39.3785,"l":"https://www.google.com/maps/search/Demirli%20Kalesi%20Trabzon/@40.863648,39.378498,17z","wt":0.5}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

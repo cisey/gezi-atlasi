@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Balçova (İzmir) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="İzmir Balçova&#x27;da gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Izmir-Balcova.html">
+<meta property="og:title" content="Balçova (İzmir) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="İzmir Balçova&#x27;da gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Izmir-Balcova.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Balçova (İzmir) Gezilecek Yerler · Puanlı Rehber", "description": "İzmir Balçova'da gezilecek 2 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 2, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "İnciraltı Kent Ormanı", "url": "https://www.google.com/maps/search/%C4%B0nciralt%C4%B1%20Kent%20Orman%C4%B1%20%C4%B0zmir/@38.409438,27.0614277,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Sancakburnu Kalesi", "url": "https://www.google.com/maps/search/Sancakburnu%20Kalesi%20%C4%B0zmir/@38.4171639,27.0178887,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Izmir.html">← İzmir</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Balçova · İzmir</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">2</span> yer · 2 Google puanlı</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 İzmir · Diğer İlçeler (30)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Izmir-Aliaga.html">Aliağa <span>(12)</span></a><a class="ilce-chip aktif" href="./Izmir-Balcova.html">Balçova <span>(2)</span></a><a class="ilce-chip" href="./Izmir-Bayrakli.html">Bayraklı <span>(11)</span></a><a class="ilce-chip" href="./Izmir-Bayindir.html">Bayındır <span>(9)</span></a><a class="ilce-chip" href="./Izmir-Bergama.html">Bergama <span>(51)</span></a><a class="ilce-chip" href="./Izmir-Beydag.html">Beydağ <span>(2)</span></a><a class="ilce-chip" href="./Izmir-Bornova.html">Bornova <span>(15)</span></a><a class="ilce-chip" href="./Izmir-Buca.html">Buca <span>(7)</span></a><a class="ilce-chip" href="./Izmir-Dikili.html">Dikili <span>(16)</span></a><a class="ilce-chip" href="./Izmir-Foca.html">Foça <span>(8)</span></a><a class="ilce-chip" href="./Izmir-Gaziemir.html">Gaziemir <span>(4)</span></a><a class="ilce-chip" href="./Izmir-Guzelbahce.html">Güzelbahçe <span>(4)</span></a><a class="ilce-chip" href="./Izmir-Karabaglar.html">Karabağlar <span>(3)</span></a><a class="ilce-chip" href="./Izmir-Karaburun.html">Karaburun <span>(6)</span></a><a class="ilce-chip" href="./Izmir-Karsiyaka.html">Karşıyaka <span>(13)</span></a><a class="ilce-chip" href="./Izmir-Kemalpasa.html">Kemalpaşa <span>(8)</span></a><a class="ilce-chip" href="./Izmir-Kiraz.html">Kiraz <span>(4)</span></a><a class="ilce-chip" href="./Izmir-Konak.html">Konak <span>(97)</span></a><a class="ilce-chip" href="./Izmir-Kinik.html">Kınık <span>(1)</span></a><a class="ilce-chip" href="./Izmir-Menderes.html">Menderes <span>(11)</span></a><a class="ilce-chip" href="./Izmir-Menemen.html">Menemen <span>(14)</span></a><a class="ilce-chip" href="./Izmir-Narlidere.html">Narlıdere <span>(2)</span></a><a class="ilce-chip" href="./Izmir-Seferihisar.html">Seferihisar <span>(14)</span></a><a class="ilce-chip" href="./Izmir-Selcuk.html">Selçuk <span>(63)</span></a><a class="ilce-chip" href="./Izmir-Tire.html">Tire <span>(15)</span></a><a class="ilce-chip" href="./Izmir-Torbali.html">Torbalı <span>(4)</span></a><a class="ilce-chip" href="./Izmir-Urla.html">Urla <span>(26)</span></a><a class="ilce-chip" href="./Izmir-Cesme.html">Çeşme <span>(26)</span></a><a class="ilce-chip" href="./Izmir-Cigli.html">Çiğli <span>(5)</span></a><a class="ilce-chip" href="./Izmir-Odemis.html">Ödemiş <span>(15)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/%C4%B0nciralt%C4%B1%20Kent%20Orman%C4%B1%20%C4%B0zmir/@38.409438,27.0614277,17z">İnciraltı Kent Ormanı</a> (Park / Bahçe · ★ 4.3 · 10511 yorum)</li><li><a href="https://www.google.com/maps/search/Sancakburnu%20Kalesi%20%C4%B0zmir/@38.4171639,27.0178887,17z">Sancakburnu Kalesi</a> (Kale · ★ 5.0 · 10 yorum)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"İnciraltı Kent Ormanı","d":"Balçova","g":"Doğa","t":"Park / Bahçe","s":"30-60 dk","p":4.3,"y":10511,"sc":4.299,"dn":"Cumhuriyet","w":"https://tr.wikipedia.org/wiki/%C4%B0nciralt%C4%B1_Kent_Orman%C4%B1","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Inciralt%C4%B1_Kent_Orman%C4%B1.jpg/1920px-Inciralt%C4%B1_Kent_Orman%C4%B1.jpg","la":38.40944,"lo":27.06143,"l":"https://www.google.com/maps/search/%C4%B0nciralt%C4%B1%20Kent%20Orman%C4%B1%20%C4%B0zmir/@38.409438,27.0614277,17z","wt":2.5},{"n":"Sancakburnu Kalesi","d":"Balçova","g":"Kale ve Savunma","t":"Kale","s":"45-90 dk","p":5.0,"y":10,"sc":4.167,"dn":"Osmanlı","w":"https://tr.wikipedia.org/wiki/Sancakburnu_Kalesi","la":38.41716,"lo":27.01789,"l":"https://www.google.com/maps/search/Sancakburnu%20Kalesi%20%C4%B0zmir/@38.4171639,27.0178887,17z","wt":2.0}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>

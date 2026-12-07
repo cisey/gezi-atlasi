@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr" data-tema="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Gölhisar (Burdur) Gezilecek Yerler · Puanlı Rehber</title>
+<meta name="description" content="Burdur Gölhisar&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<link rel="canonical" href="https://cisey.github.io/gezi-planlayici/rehberler/Burdur-Golhisar.html">
+<meta property="og:title" content="Gölhisar (Burdur) Gezilecek Yerler · Puanlı Rehber">
+<meta property="og:description" content="Burdur Gölhisar&#x27;da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cisey.github.io/gezi-planlayici/rehberler/Burdur-Golhisar.html">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ItemList", "name": "Gölhisar (Burdur) Gezilecek Yerler · Puanlı Rehber", "description": "Burdur Gölhisar'da gezilecek 6 yer; Google Haritalar puan ve yorumlarına göre sırala.", "numberOfItems": 6, "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "TouristAttraction", "name": "Kibyra", "url": "https://www.google.com/maps/search/Kibyra%20Burdur/@37.1596051,29.4915765,17z"}}, {"@type": "ListItem", "position": 2, "item": {"@type": "TouristAttraction", "name": "Kibyra Stadyumu", "url": "https://www.google.com/maps/search/Kibyra%20Stadyumu%20Burdur/@37.1584702,29.4965324,17z"}}, {"@type": "ListItem", "position": 3, "item": {"@type": "TouristAttraction", "name": "Bubon", "url": "https://www.google.com/maps/search/Bubon%20Burdur/@36.9708004,29.4067708,17z"}}, {"@type": "ListItem", "position": 4, "item": {"@type": "TouristAttraction", "name": "Roman Bath", "url": "https://www.google.com/maps/search/Roman%20Bath%20Burdur/@37.1623755,29.4905803,17z"}}, {"@type": "ListItem", "position": 5, "item": {"@type": "TouristAttraction", "name": "villa of Claudii", "url": "https://www.google.com/maps/search/villa%20of%20Claudii%20Burdur/@37.1804926,29.5082923,17z"}}, {"@type": "ListItem", "position": 6, "item": {"@type": "TouristAttraction", "name": "Tombs", "url": "https://www.google.com/maps/search/Tombs%20Burdur/@37.1583922,29.497926,17z"}}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.css">
+<link rel="stylesheet" href="../vendor/MarkerCluster.Default.css">
+<link rel="stylesheet" href="./rehber.css">
+<script>try{var _t=localStorage.getItem('tema');document.documentElement.dataset.tema=(_t==='light')?'light':'dark';}catch(e){document.documentElement.dataset.tema='dark';}</script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top-nav" aria-label="Gezinti">
+    <div class="nav-links">
+      <a class="back" href="./Burdur.html">← Burdur</a>
+      <a class="back" href="../">🗺️ Ana Harita</a>
+    </div>
+    <button type="button" id="temaBtn" class="tema-btn">☀️ Açık</button>
+  </nav>
+
+  <header class="head">
+    <h1>📍 Gölhisar · Burdur</h1>
+    <div class="sub-meta">Veri tarihi: 07.12.2026 · <span id="yerSayisi">6</span> yer · 2 Google puanlı · 🎫 1 Müzekart</div>
+  </header>
+
+  <details class="ilce-kutusu"><summary><span>📍 Burdur · Diğer İlçeler (7)</span><span>▾</span></summary><div class="ilce-strip"><a class="ilce-chip" href="./Burdur-Aglasun.html">Ağlasun <span>(8)</span></a><a class="ilce-chip" href="./Burdur-Bucak.html">Bucak <span>(16)</span></a><a class="ilce-chip aktif" href="./Burdur-Golhisar.html">Gölhisar <span>(6)</span></a><a class="ilce-chip" href="./Burdur-Kemer.html">Kemer <span>(1)</span></a><a class="ilce-chip" href="./Burdur-Merkez.html">Merkez <span>(13)</span></a><a class="ilce-chip" href="./Burdur-Tefenni.html">Tefenni <span>(1)</span></a><a class="ilce-chip" href="./Burdur-Yesilova.html">Yeşilova <span>(6)</span></a></div></details>
+
+  <div class="filters">
+    <input id="q" type="search" placeholder="🔍 Yer adı, tür veya dönem ara...">
+    <details class="fdr" id="fdr">
+      <summary>⚙️ Sırala · Filtrele · Seç</summary>
+      <div class="fdr-icerik">
+        <div class="frow">
+          <select id="ic" aria-label="İlçe" style="display:none"></select>
+          <select id="sirala" aria-label="Sıralama">
+            <option value="skor">🏆 Güvenilir Skor</option>
+            <option value="puan">⭐ En Yüksek Puan</option>
+            <option value="yorum">💬 En Çok Yorum</option>
+            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
+            <option value="yakin">📍 Bana Yakın</option>
+          </select>
+        </div>
+        <div class="frow">
+          <label class="fld">En az puan<input id="mp" type="number" step="0.1" min="0" max="5" inputmode="decimal" placeholder="örn. 4,3"></label>
+          <label class="fld">En az yorum<input id="my" type="number" step="10" min="0" inputmode="numeric" placeholder="örn. 50"></label>
+          <label class="fld">Dönem<select id="donem" aria-label="Dönem"><option value="">Tüm dönemler</option></select></label>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input id="mzk" type="checkbox"> 🎫 Sadece Müzekart</label>
+        </div>
+        <div class="act-row">
+          <button type="button" id="btnRastgele" class="reset">🎲 Nereye gitsem?</button>
+          <button type="button" id="btnPaylas" class="reset">🔗 Paylaş</button>
+          <button type="button" id="btnWa" class="reset">💬 WhatsApp</button>
+          <button type="button" id="btnSifirla" class="reset">↺ Sıfırla</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div id="nesecBox" class="nesec" style="display:none"></div>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div class="chips" id="chips"></div>
+  <div id="map"></div>
+  <main id="list"></main>
+  <noscript><ul><li><a href="https://www.google.com/maps/search/Kibyra%20Burdur/@37.1596051,29.4915765,17z">Kibyra</a> (Antik Kent / Ören Yeri · ★ 4.8 · 2401 yorum)</li><li><a href="https://www.google.com/maps/search/Kibyra%20Stadyumu%20Burdur/@37.1584702,29.4965324,17z">Kibyra Stadyumu</a> (Höyük / Arkeolojik Alan · ★ 4.7 · 221 yorum)</li><li><a href="https://www.google.com/maps/search/Bubon%20Burdur/@36.9708004,29.4067708,17z">Bubon</a> (Antik Kent / Ören Yeri)</li><li><a href="https://www.google.com/maps/search/Roman%20Bath%20Burdur/@37.1623755,29.4905803,17z">Roman Bath</a> (Hamam)</li><li><a href="https://www.google.com/maps/search/villa%20of%20Claudii%20Burdur/@37.1804926,29.5082923,17z">villa of Claudii</a> (Tarihi Konak / Ev)</li><li><a href="https://www.google.com/maps/search/Tombs%20Burdur/@37.1583922,29.497926,17z">Tombs</a> (Türbe / Mezar)</li></ul></noscript>
+
+  <footer class="foot">
+    📍 Türkiye Gezi Planlayıcı · Google Haritalar puanları · Harita: © OpenStreetMap<br>
+    <a href="./index.html">Tüm 81 İl ve İlçe Rehberleri</a> · <a href="../">Etkileşimli Ana Uygulama</a>
+  </footer>
+</div>
+
+<script id="veri" type="application/json">{"isIl":false,"I":[{"n":"Kibyra","d":"Gölhisar","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","p":4.8,"y":2401,"sc":4.784,"mz":1,"w":"https://tr.wikipedia.org/wiki/Kibira","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/9/95/Kibyra_Theatre_9919.jpg/1920px-Kibyra_Theatre_9919.jpg","la":37.15961,"lo":29.49158,"l":"https://www.google.com/maps/search/Kibyra%20Burdur/@37.1596051,29.4915765,17z","wt":4.0},{"n":"villa of Claudii","d":"Gölhisar","g":"Tarihi Yapı ve Çarşı","t":"Tarihi Konak / Ev","s":"20-40 dk","la":37.18049,"lo":29.50829,"l":"https://www.google.com/maps/search/villa%20of%20Claudii%20Burdur/@37.1804926,29.5082923,17z","wt":0.5},{"n":"Bubon","d":"Gölhisar","g":"Arkeoloji","t":"Antik Kent / Ören Yeri","s":"1-2 saat","w":"https://tr.wikipedia.org/wiki/Bubon","img":"https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Boubon_-_panoramio.jpg/1920px-Boubon_-_panoramio.jpg","la":36.9708,"lo":29.40677,"l":"https://www.google.com/maps/search/Bubon%20Burdur/@36.9708004,29.4067708,17z","wt":2.5},{"n":"Roman Bath","d":"Gölhisar","g":"Tarihi Yapı ve Çarşı","t":"Hamam","s":"30-60 dk","dn":"Helenistik / Roma","img":"https://upload.wikimedia.org/wikipedia/commons/b/b0/Kibyra_Roman_bath_9970_panorama.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":37.16238,"lo":29.49058,"l":"https://www.google.com/maps/search/Roman%20Bath%20Burdur/@37.1623755,29.4905803,17z","wt":1.0},{"n":"Tombs","d":"Gölhisar","g":"Dini ve Mezar","t":"Türbe / Mezar","s":"10-20 dk","la":37.15839,"lo":29.49793,"l":"https://www.google.com/maps/search/Tombs%20Burdur/@37.1583922,29.497926,17z","wt":0.5},{"n":"Kibyra Stadyumu","d":"Gölhisar","g":"Arkeoloji","t":"Höyük / Arkeolojik Alan","s":"15-30 dk","p":4.7,"y":221,"sc":4.571,"img":"https://upload.wikimedia.org/wikipedia/commons/c/c8/Kibyra_Stadium_9789.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original","la":37.15847,"lo":29.49653,"l":"https://www.google.com/maps/search/Kibyra%20Stadyumu%20Burdur/@37.1584702,29.4965324,17z","wt":2.5}]}</script>
+<script src="../vendor/leaflet.js"></script>
+<script src="../vendor/leaflet.markercluster.js"></script>
+<script src="./rehber.js"></script>
+</body>
+</html>
