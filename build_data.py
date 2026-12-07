@@ -8,7 +8,7 @@ Girdi : ../gezi_veri_turkiye.json   (gezi_veri_hazirla.py üretir)
 Çift tıkla çalıştırabilirsin. Başka bir girdi dosyası vermek istersen:
     python build_data.py yol/dosya.json
 """
-import json, os, re, sys, urllib.parse as up
+import json, math, os, re, sys, urllib.parse as up
 from collections import Counter
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -165,6 +165,48 @@ OZEL_DUZELTME = {
     "10289": {"tur": "Mağara", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68},
     "4047": {"muzekart": "evet"},
     "2621": {"tur": "Yerleşim / Kasaba", "ziyaret_suresi": "2-3 saat", "ziyaret_dk": 150},
+    "4625": {"lat": 37.144258, "lon": 38.79277},
+}
+
+RUSCA_AD_DUZELTME = {
+    "35102": "Küçük Katranlı Dağı",
+    "35106": "Büyük İkiz Dağı",
+    "36338": "Çiftlik Tepesi",
+    "36340": "İnkılap Tepesi",
+    "34794": "Hallaçmansur Dağı",
+    "34913": "Korçik Dağı",
+    "35176": "Arat Dağı",
+    "35307": "Zerdüşvin Dağı",
+    "36173": "Alaklıtepe",
+    "36206": "Şenzeri Dağı",
+    "36208": "Sarnıç Dağı",
+    "36348": "Algvnet Dağı",
+    "34504": "Şifiri Dağı",
+    "35357": "Darat Dağı",
+    "35358": "Mevuz Dağı",
+    "35359": "Tabura Dağı",
+    "35372": "Sivritepe",
+    "35473": "Serdi Dağı",
+    "39369": "Nakaba Hacıresumu Dağı",
+    "35282": "Cebel Çümerli Dağı",
+    "35286": "Mareş Dağı",
+    "36421": "Baytarlı Tepesi",
+    "36526": "Büyük Dağ",
+    "36537": "Aladağ",
+    "36538": "Muğruşems Dağı",
+    "36541": "Raşit Dağı",
+    "39850": "Acarköy Tepesi",
+    "34162": "Sinek Dağı",
+    "35051": "Çelibeşan Dağı",
+    "34453": "Mamemusa Dağı",
+    "34911": "Karntazo Dağı",
+    "35305": "Kuhitala Dağı",
+    "40523": "Alandaşdüzü Yaylası",
+    "35300": "Çiyareşk Dağı",
+    "32944": "Pertavin Dağı",
+    "34390": "Sasa Dağı",
+    "35337": "Çiyanellah Mevkii",
+    "40530": "El-Cezire Platosu",
 }
 
 
@@ -172,6 +214,244 @@ def norm_ad(s):
     t = re.sub(r"[^a-z0-9 ]", " ", fold(s))
     t = re.sub(r"(.)\1+", r"\1", t)
     return re.sub(r"\s+", " ", t).strip()
+
+
+EN_TR_TERIMLER = (
+    ("open air museum", "acik hava muzesi"),
+    ("underground city", "yeralti sehri"),
+    ("city gate", "sehir kapisi"),
+    ("rock shelter", "kaya siginagi"),
+    ("ancient city", "antik kenti"),
+    ("caravanserai", "kervansarayi"),
+    ("monastery", "manastiri"),
+    ("waterfall", "selalesi"),
+    ("fortress", "kalesi"),
+    ("castle", "kalesi"),
+    ("museum", "muzesi"),
+    ("mosque", "camii"),
+    ("church", "kilisesi"),
+    ("caves", "magaralari"),
+    ("cave", "magarasi"),
+    ("theatre", "tiyatrosu"),
+    ("theater", "tiyatrosu"),
+    ("bridge", "koprusu"),
+    ("cistern", "sarnici"),
+    ("palace", "sarayi"),
+    ("tower", "kulesi"),
+    ("tomb", "turbesi"),
+    ("bath", "hamami"),
+    ("ruins", "oren yeri"),
+    ("house", "evi"),
+    ("inn", "hani"),
+)
+EN_TR_RE = re.compile(r"\b(" + "|".join(re.escape(k) for k, _ in EN_TR_TERIMLER) + r")\b")
+EN_TR_MAP = dict(EN_TR_TERIMLER)
+
+JENERIK_TEK_ADLAR = {
+    "roma hamami", "roma hamam", "tiyatro", "tiyatrosu", "antik tiyatro", "kale", "kalesi",
+    "cami", "camii", "kilise", "kilisesi", "magara", "magarasi", "kopru", "koprusu",
+    "hamam", "hamami", "han", "hani", "muze", "muzesi", "sarnic", "sarnici", "turbe",
+    "turbesi", "kule", "kulesi", "antik kent", "oren yeri", "cesme", "cesmesi",
+    "kilise kalintisi", "kaya mezari", "kaya mezarlari",
+}
+AYIRICI_KELIMELER = {
+    "nekropol", "nekropolu", "nekropolisi", "nekropole", "akropol", "akropolu", "akropolisi", "akropolis",
+    "kapi", "kapisi", "sarnic", "sarnici", "hamam", "hamami", "stadyum", "stadyumu",
+    "bazilika", "bazilikasi", "basilica", "kopru", "koprusu", "sadirvan", "sadirvani",
+    "bostan", "cesme", "cesmesi", "kuzey", "guney", "bati", "dogu", "kule", "kulesi",
+    "burc", "burcu", "villa", "fresk", "freski", "mezar", "mezari", "mezarlari",
+    "magara", "magarasi", "bastion", "watchtower", "cistern", "zisterne", "sarkophag",
+    "felsengrab", "heroon", "pfeiler", "wachturm", "surlari", "suru", "kuleleri",
+    "mescid", "mescidi", "camisi", "camii", "cami",
+    "kosk", "kosku", "palas", "saray", "sarayi", "havuz", "havuzu", "tiyatro", "tiyatrosu", "amfitiyatrosu",
+}
+JENERIK_DEDUP_KELIMELER = {
+    "kale", "kalesi", "muze", "muzesi", "antik", "kenti", "kent", "oren", "yeri", "orenyeri",
+    "yeralti", "sehri", "sehir", "cami", "camii", "camisi", "kilise", "kilisesi", "manastir",
+    "manastiri", "magara", "magarasi", "magaralari", "hamam", "hamami", "han", "hani",
+    "kopru", "koprusu", "sarnic", "sarnici", "turbe", "turbesi", "kule", "kulesi", "park",
+    "parki", "selale", "selalesi", "kapi", "kapisi", "tiyatro", "tiyatrosu", "hisar",
+    "hisari", "ev", "evi", "konak", "konagi", "acik", "hava", "acikhava", "belediyesi",
+    "tarihi", "etnografya", "arkeoloji", "arkeolojik", "milli", "eski", "yeni", "ve", "ile",
+    "kaya", "siginagi", "siginak", "folklorik", "kervansaray", "kervansarayi", "fabrika",
+    "fabrikasi", "seramik", "porselen", "stadyum", "bostan", "sadirvan", "sadirvani",
+    "sanat", "demokrasi", "kultur", "ani", "binasi", "kapali",
+    "trail", "start", "point", "outer", "wall", "buildings", "and",
+}
+
+
+def norm_cift_ad(ad):
+    t = re.sub(r"[^a-z0-9 ]", " ", fold(ad))
+    t = EN_TR_RE.sub(lambda m: EN_TR_MAP[m.group(1)], t)
+    t = re.sub(r"\s+", " ", t).strip()
+    ns = re.sub(r"(.)\1+", r"\1", t.replace(" ", ""))
+    return t, ns
+
+
+def _dist_km(a, b):
+    p1, p2 = math.radians(a["lat"]), math.radians(b["lat"])
+    dp, dl = p2 - p1, math.radians(b["lon"] - a["lon"])
+    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2.0 * 6371.0 * math.asin(math.sqrt(h))
+
+
+def _gmaps_koord(gp_kay):
+    m = re.search(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)", (gp_kay or {}).get("gmaps_url") or "")
+    return (float(m.group(1)), float(m.group(2))) if m else (None, None)
+
+
+def ayni_yer_mi(a, b, dist_km, gp_veri):
+    norm_a, ns_a = norm_cift_ad(a["name"])
+    norm_b, ns_b = norm_cift_ad(b["name"])
+    if not norm_a or not norm_b:
+        return False
+
+    nums_a = re.findall(r"(?:\d+|\b(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\b)", norm_a)
+    nums_b = re.findall(r"(?:\d+|\b(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\b)", norm_b)
+    if (nums_a or nums_b) and set(nums_a) != set(nums_b):
+        return False
+
+    # Kural 1: 2.5 km icinde birebir / bosluksuz ayni normalize ad
+    if norm_a not in JENERIK_TEK_ADLAR and len(ns_a) >= 5 and (norm_a == norm_b or ns_a == ns_b) and dist_km <= 2.5:
+        return True
+
+    # Kural 2: Ayni Google Maps kaynagi + uyumlu grup + yakin mesafe + ortak ozel ad
+    ga = gp_veri.get(a["id"])
+    gb = gp_veri.get(b["id"])
+    if not (ga and gb and ga.get("durum") == "ok" and gb.get("durum") == "ok"):
+        return False
+    if int(ga.get("oy") or 0) < 5 or int(gb.get("oy") or 0) < 5:
+        return False
+    if not ga.get("kaynak_ad") or fold(ga.get("kaynak_ad")) != fold(gb.get("kaynak_ad")):
+        return False
+    if a.get("google_puan") != b.get("google_puan") or a.get("google_oy") != b.get("google_oy"):
+        return False
+    if dist_km > 1.5:
+        return False
+
+    grp_a, grp_b = a.get("grup"), b.get("grup")
+    grp_ok = (
+        grp_a == grp_b
+        or {grp_a, grp_b} <= {"Dini ve Mezar", "Müze"}
+        or ({grp_a, grp_b} <= {"Arkeoloji", "Doğa"} and any(w in (norm_a + " " + norm_b) for w in ("magara", "siginag", "siginagi")))
+        or ({grp_a, grp_b} <= {"Müze", "Tarihi Yapı ve Çarşı"} and any(w in (norm_a + " " + norm_b) for w in ("park", "parki", "muze", "muzesi", "konak", "konagi", "fabrika", "fabrikasi")))
+    )
+    if not grp_ok:
+        return False
+
+    wa = set(norm_a.split())
+    wb = set(norm_b.split())
+    for k1, k2 in (("acik", "kapali"), ("kucuk", "buyuk")):
+        if (k1 in wa and k2 in wb) or (k2 in wa and k1 in wb):
+            return False
+    city_w = set(norm_cift_ad(a.get("city", ""))[0].split()) | set(norm_cift_ad(a.get("district", ""))[0].split())
+    gen_w = JENERIK_DEDUP_KELIMELER | city_w
+
+    ta = {w for w in wa if len(w) >= 3 and w not in gen_w}
+    tb = {w for w in wb if len(w) >= 3 and w not in gen_w}
+
+    # Ayni koordinatta salt alan + ana tiyatro (ör. Aspendos + Aspendos Antik Tiyatrosu)
+    if dist_km <= 0.1 and (ta | tb):
+        sa = {w for w in wa if w not in ("antik", "tiyatro", "tiyatrosu") and w not in city_w}
+        sb = {w for w in wb if w not in ("antik", "tiyatro", "tiyatrosu") and w not in city_w}
+        if sa and sa == sb:
+            return True
+
+    if (wa & AYIRICI_KELIMELER) != (wb & AYIRICI_KELIMELER):
+        return False
+
+    if ta and tb:
+        if ta == tb:
+            return True
+        if (ta <= tb or tb <= ta) and max(len(t) for t in (ta & tb)) >= 4:
+            if (len(ta & tb) >= 2 and abs(len(ta) - len(tb)) <= 1) or (dist_km <= 0.05 and abs(len(ta) - len(tb)) <= 1):
+                return True
+    return False
+
+
+def cift_kayitlari_birlestir(cikti, gp_veri):
+    """Türkiye genelinde aynı yerin mükerrer kayıtlarını tekilleştirir ve meta verileri birleştirir."""
+    gorunen = [k for k in cikti if k.get("gizli") != "evet" and k.get("onem") != "dusuk"]
+    il_gruplari = {}
+    for k in gorunen:
+        il_gruplari.setdefault(k["city"], []).append(k)
+
+    en_uzak = 0
+    kume_say = 0
+    for il, liste in il_gruplari.items():
+        n = len(liste)
+        if n < 2:
+            continue
+        parent = list(range(n))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for i in range(n):
+            for j in range(i + 1, n):
+                a, b = liste[i], liste[j]
+                if abs(a["lat"] - b["lat"]) > 0.03 or abs(a["lon"] - b["lon"]) > 0.04:
+                    continue
+                d = _dist_km(a, b)
+                if d <= 2.5 and ayni_yer_mi(a, b, d, gp_veri):
+                    ri, rj = find(i), find(j)
+                    if ri != rj:
+                        parent[rj] = ri
+
+        kumeler = {}
+        for i in range(n):
+            kumeler.setdefault(find(i), []).append(liste[i])
+
+        for grup in kumeler.values():
+            if len(grup) < 2:
+                continue
+            kume_say += 1
+            glat, glon = None, None
+            for m in grup:
+                lat_g, lon_g = _gmaps_koord(gp_veri.get(m["id"]))
+                if lat_g is not None and any(_dist_km(x, {"lat": lat_g, "lon": lon_g}) <= 2.5 for x in grup):
+                    glat, glon = lat_g, lon_g
+                    break
+
+            def rank(m):
+                fn = fold(m["name"])
+                is_eski = 1 if fn.startswith("eski ") else 0
+                is_en = 1 if re.search(r"\b(castle|museum|monastery|theatre|theater|city gate|trail|church|rock shelter|waterfall)\b", fn) else 0
+                dist_bucket = 0
+                if glat is not None:
+                    dg = _dist_km(m, {"lat": glat, "lon": glon})
+                    dist_bucket = 0 if dg < 0.15 else 1
+                has_mzk = 0 if m.get("muzekart") == "evet" else 1
+                meta_score = -((1 if m.get("wikipedia_tr") else 0) + (1 if m.get("image_url") else 0))
+                src_rank = 0 if m.get("kaynak") in ("kahvetabela", "ek_yer") else 1
+                return (is_eski, is_en, dist_bucket, has_mzk, meta_score, src_rank, len(m["name"]))
+
+            grup.sort(key=rank)
+            keep = grup[0]
+            for drop in grup[1:]:
+                if drop.get("muzekart") == "evet" and not keep.get("muzekart"):
+                    keep["muzekart"] = "evet"
+                for alan in ("wikipedia_tr", "wikidata_id", "image_url", "district", "donem", "donem_kaynagi"):
+                    if not keep.get(alan) and drop.get(alan):
+                        keep[alan] = drop[alan]
+                if not keep.get("google_puan") and drop.get("google_puan"):
+                    for g_alan in ("google_puan", "google_oy", "google_skor"):
+                        keep[g_alan] = drop[g_alan]
+                drop["gizli"] = "evet"
+                drop["gizli_sebep"] = f"çift kayıt: {keep['name']}"
+                en_uzak += 1
+
+            if glat is not None:
+                dg = _dist_km(keep, {"lat": glat, "lon": glon})
+                if 0.05 <= dg <= 2.0:
+                    keep["lat"] = round(glat, 6)
+                    keep["lon"] = round(glon, 6)
+
+    print(f"Otomatik çift kayıt tekilleştirme: {en_uzak} fazla kayıt gizlendi ({kume_say} küme).")
+    return en_uzak
 
 
 def muzekart_oku(yol):
@@ -268,7 +548,11 @@ def main():
         # Elle işaretlenen kayıtlar
         if rid == "2844":
             gizli, sebep = "evet", "hatalı yorum kaydı"
-        if fold(ad).startswith("bugor "):
+        if rid in RUSCA_AD_DUZELTME:
+            ad = RUSCA_AD_DUZELTME[rid]
+            if sebep == "Rusça harita adı":
+                gizli, sebep = "", ""
+        elif fold(ad).startswith("bugor "):
             gizli, sebep = "evet", "Rusça harita adı"
         if rid in CIFT_KAYIT_IDLER:
             gizli, sebep = "evet", "çift kayıt"
@@ -352,6 +636,7 @@ def main():
     gp_yol = os.path.join(kok_dizin, "google_puanlar.json")
     if not os.path.exists(gp_yol):
         gp_yol = os.path.join(kok_dizin, "veri", "google_puanlar.json")
+    gp_veri = {}
     if os.path.exists(gp_yol):
         with open(gp_yol, encoding="utf-8") as f:
             gp_veri = json.load(f)
@@ -364,6 +649,8 @@ def main():
                 k["google_skor"] = float(kay.get("skor") or k["google_puan"])
                 gp_n += 1
         print("Google puanı eklenen kayıt:", gp_n)
+
+    cift_kayitlari_birlestir(cikti, gp_veri)
 
     gorunen = [k for k in cikti if k["gizli"] != "evet" and k["onem"] != "dusuk"]
     diger = [k for k in cikti if k["gizli"] == "evet" or k["onem"] == "dusuk"]
