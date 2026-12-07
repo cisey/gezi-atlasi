@@ -135,6 +135,8 @@ def wiki_duzelt(u):
 CIFT_KAYIT_IDLER = {
     "5", "184", "4627", "305", "225", "490", "3560", "3434", "94", "13304", "4931", "5805", "87", "4389", "3053",
     "2425", "5836", "273", "779", "2960", "3066", "30816", "6134", "2863", "5975",
+    "6", "osm-relation-7745955", "osm-way-989126381", "osm-way-748554782", "osm-way-1145126994", "1476",
+    "osm-way-183688288",
 }
 TEKIL_OLMAYAN_IDLER = {
     "909", "3045", "32639", "41521", "41624", "996", "3281", "3282", "3284", "41582", "41608", "2924", "10767",
@@ -149,6 +151,7 @@ AD_DUZELTME = {
     "1010": "Eski Antakya Evleri", "10990": "Haron (Cehennem Kayıkçısı) Kabartması", "31121": "Züveroğlu Camii Çeşmesi",
     "829": "Eski Kahta Selçuklu Köprüsü (Şeytan Köprüsü)", "5903": "Turuş (Tharsa) Kaya Mezarları",
     "5978": "Fırat Arsameia'sı (Gerger)", "2685": "Sevdilli Hanı Kalıntıları",
+    "896": "Savaşan Köyü Batık Minare", "4623": "Şanlıurfa Mutfak Müzesi",
 }
 OZEL_DUZELTME = {
     "7574": {"tur": "Antik Kent / Ören Yeri", "ziyaret_suresi": "1-2 saat", "ziyaret_dk": 90},
@@ -160,6 +163,8 @@ OZEL_DUZELTME = {
     "7899": {"tur": "Kale", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68, "lat": 37.14585, "lon": 38.78365},
     "1368": {"tur": "Kale", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68},
     "10289": {"tur": "Mağara", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68},
+    "4047": {"muzekart": "evet"},
+    "2621": {"tur": "Yerleşim / Kasaba", "ziyaret_suresi": "2-3 saat", "ziyaret_dk": 150},
 }
 
 
@@ -206,6 +211,14 @@ def main():
         print("OSM'den eklenen kayıt:", len(osm))
 
     kok_dizin = os.path.dirname(os.path.abspath(GIRDI))
+    ek_yol = os.path.join(kok_dizin, "veri", "ek_yerler.json")
+    if not os.path.exists(ek_yol):
+        ek_yol = os.path.join(kok_dizin, "ek_yerler.json")
+    if os.path.exists(ek_yol):
+        with open(ek_yol, encoding="utf-8") as f:
+            ek = json.load(f)
+        ham = ham + ek
+        print("Ek yerler dosyasından eklenen kayıt:", len(ek))
     mz_json = os.path.join(kok_dizin, "muzekart_temiz.json")
     if not os.path.exists(mz_json):
         mz_json = os.path.join(kok_dizin, "veri", "muzekart_temiz.json")
@@ -292,6 +305,8 @@ def main():
                 kayit["tur"] in ("Antik Kent / Ören Yeri", "Türbe / Mezar", "Köprü", "Su Yapısı", "Diğer", "Cami",
                                  "Tarihi Konak / Ev", "Kilise / Manastır", "Çeşme / Sebil"):
             kayit["onem"] = "dusuk"
+        if kayit["kaynak"] == "ek_yer" or rid == "2621":
+            kayit["onem"] = ""
         cikti.append(kayit)
 
     # Müzekart (kimlik eşleşmesi)
