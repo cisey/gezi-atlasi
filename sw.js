@@ -1,4 +1,4 @@
-const CACHE_SURUMU = "v58";
+const CACHE_SURUMU = "v59";
 const CACHE_ADI = `gezi-planlayici-${CACHE_SURUMU}`;
 
 const ONBELLEK_DOSYALARI = [
@@ -45,6 +45,26 @@ self.addEventListener("fetch", (event) => {
 
   const path = url.pathname;
   const isVendor = path.includes("/vendor/");
+  const isDataJson = path.includes("/data/") && path.endsWith(".json");
+
+  if (isDataJson) {
+    event.respondWith(
+      caches.open(CACHE_ADI).then((cache) =>
+        cache.match(req).then((cached) => {
+          const networkFetch = fetch(req)
+            .then((res) => {
+              if (res && res.ok) {
+                cache.put(req, res.clone());
+              }
+              return res;
+            })
+            .catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
 
   if (!isVendor) {
     event.respondWith(

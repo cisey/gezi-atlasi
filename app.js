@@ -191,6 +191,7 @@
   const state = {
     places: [],
     placesById: new Map(),
+    extraLoaded: false,
     votes: storageGet(STORAGE_KEYS.VOTES, {}),
     userName: storageGet(STORAGE_KEYS.NAME, ""),
     friends: storageGet(STORAGE_KEYS.FRIENDS, []),
@@ -225,11 +226,69 @@
     kumeInfo: null,
   };
 
+  const LIST_PAGE_SIZE = 40;
   let map = null;
   let clusterGroup = null;
   let userLocMarker = null;
   let kumeCircle = null;
   let toastTimer = null;
+  let extraLoadPromise = null;
+  const markerCache = new Map();
+  const markerKeyCache = new Map();
+  let lastMapSetSig = "";
+  let mapDirty = false;
+  let friendsVersion = 0;
+  let filterDrawerDirty = true;
+  let lastDistrictKey = "";
+
+  function hashPlaceId(id) {
+    const s = String(id);
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function decoratePlaces(raw) {
+    return raw.map((p) => ({
+      ...p,
+      _foldedName: foldTr(p.name),
+      _foldedCity: foldTr(p.city),
+      _foldedDistrict: foldTr(p.district || ""),
+      _w: 0.5 + (p.wikipedia_tr || p.wikidata_id ? 1.5 : 0) + (p.image_url ? 0.5 : 0) + (p.muzekart === "evet" ? 1.5 : 0),
+      _idHash: hashPlaceId(p.id),
+    }));
+  }
+
+  async function ensureExtraPlacesLoaded() {
+    if (state.extraLoaded) return true;
+    if (extraLoadPromise) return extraLoadPromise;
+    extraLoadPromise = (async () => {
+      try {
+        const res = await fetch("./data/yerler_diger.json");
+        if (!res.ok) throw new Error("Ek kayıtlar alınamadı");
+        const raw = await res.json();
+        const extra = decoratePlaces(raw);
+        for (const p of extra) {
+          if (!state.placesById.has(p.id)) {
+            state.placesById.set(p.id, p);
+            state.places.push(p);
+          }
+        }
+        state.extraLoaded = true;
+        lastDistrictKey = "";
+        populateCitySelects();
+        return true;
+      } catch {
+        extraLoadPromise = null;
+        showToast("Ek kayıtlar yüklenemedi.");
+        return false;
+      }
+    })();
+    return extraLoadPromise;
+  }
 
   function showToast(msg) {
     const el = document.getElementById("toast");
@@ -386,7 +445,13 @@
     syncLocationControls();
     syncQuickStripState();
     renderStatusCounts();
-    renderFilterDrawerOptions();
+    const filtersModalEl = document.getElementById("filtersModal");
+    if (filtersModalEl && !filtersModalEl.classList.contains("hidden")) {
+      renderFilterDrawerOptions();
+      filterDrawerDirty = false;
+    } else {
+      filterDrawerDirty = true;
+    }
     renderPlaceList();
     renderMapMarkers();
     updateFilterBadge();
@@ -419,7 +484,10 @@
     if (listBtn) listBtn.classList.toggle("active", state.mobileView !== "map");
     if (mapBtn) mapBtn.classList.toggle("active", state.mobileView === "map");
     if (state.mobileView === "map" && map) {
-      setTimeout(() => map.invalidateSize(), 60);
+      setTimeout(() => {
+        map.invalidateSize();
+        if (mapDirty) renderMapMarkers(false);
+      }, 60);
     }
   }
 
@@ -488,6 +556,10 @@
   }
 
   function populateDistrictSelects(city) {
+    const key = `${city}|${state.filters.showUnimportantMounds ? 1 : 0}|${state.filters.showHidden ? 1 : 0}|${state.extraLoaded ? 1 : 0}`;
+    if (key === lastDistrictKey) return;
+    lastDistrictKey = key;
+
     const quickDist = document.getElementById("ilceSelect");
     const modalDist = document.getElementById("filterDistrictSelect");
     if (!city) {
@@ -730,12 +802,16 @@
       if (wasFav) delete state.votes[place.id];
       else state.votes[place.id] = "g";
       storageSet(STORAGE_KEYS.VOTES, state.votes);
+      if (state.filters.status !== "all" || state.filters.together) {
+        applyFiltersAndRender();
+        return;
+      }
       const isNowFav = state.votes[place.id] === "g";
       btn.classList.toggle("on", isNowFav);
       btn.textContent = isNowFav ? "⭐" : "☆";
       li.classList.toggle("is-x", false);
       renderStatusCounts();
-      renderMapMarkers();
+      updateSingleMarker(place.id);
     });
 
     li.addEventListener("click", () => {
@@ -747,9 +823,9 @@
     return li;
   }
 
-  let listShown = 100;
+  let listShown = LIST_PAGE_SIZE;
   function renderPlaceList(resetPaging = true) {
-    if (resetPaging) listShown = 100;
+    if (resetPaging) listShown = LIST_PAGE_SIZE;
     const listEl = document.getElementById("placeList");
     const summaryEl = document.getElementById("listSummary");
     const total = state.filteredPlaces.length;
@@ -769,9 +845,9 @@
     if (total > n) {
       const li = document.createElement("li");
       li.className = "more-row";
-      li.innerHTML = `<button type="button" class="btn btn-outline more-btn">Daha fazla göster (+100, kalan ${total - n})</button>`;
+      li.innerHTML = `<button type="button" class="btn btn-outline more-btn">Daha fazla göster (+${LIST_PAGE_SIZE}, kalan ${total - n})</button>`;
       li.querySelector("button").addEventListener("click", () => {
-        listShown += 100;
+        listShown += LIST_PAGE_SIZE;
         renderPlaceList(false);
       });
       frag.appendChild(li);
@@ -789,52 +865,117 @@
 
     clusterGroup = L.markerClusterGroup({
       chunkedLoading: true,
-      maxClusterRadius: 45,
-      disableClusteringAtZoom: 14,
+      chunkInterval: 100,
+      chunkDelay: 25,
+      maxClusterRadius: 50,
+      disableClusteringAtZoom: 15,
+      removeOutsideVisibleBounds: true,
     });
     map.addLayer(clusterGroup);
   }
 
-  function renderMapMarkers() {
+  function isMapVisible() {
+    return window.innerWidth >= 768 || state.mobileView === "map";
+  }
+
+  function computeMarkerVisual(place, hasFriends) {
+    const meta = GROUP_META[place.grup] || GROUP_META["Diğer"];
+    const myVote = state.votes[place.id] || "";
+    const stats = hasFriends ? getPlaceVoteStats(place.id) : null;
+
+    let voteClass = "";
+    let badgeHtml = "";
+    if (myVote === "g") {
+      voteClass = "vote-g";
+      badgeHtml = `<span class="marker-badge">⭐</span>`;
+    } else if (myVote === "b") {
+      voteClass = "vote-b";
+      badgeHtml = `<span class="marker-badge">🤔</span>`;
+    } else if (myVote === "x") {
+      voteClass = "vote-x";
+      badgeHtml = `<span class="marker-badge">✖</span>`;
+    }
+
+    const hotStars = stats && stats.stars.length >= 2 ? stats.stars.length : 0;
+    if (hotStars > 0) {
+      voteClass += " shared-hot";
+      badgeHtml = `<span class="marker-badge">${hotStars}⭐</span>`;
+    }
+
+    return {
+      key: `${place.grup}|${myVote}|${hotStars}`,
+      voteClass,
+      badgeHtml,
+      color: meta.color,
+      icon: meta.icon,
+    };
+  }
+
+  function buildMarkerIcon(vis) {
+    return L.divIcon({
+      className: "custom-marker-wrap",
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+      html: `<div class="marker-pin ${vis.voteClass}" style="background:${vis.color}">${vis.icon}${vis.badgeHtml}</div>`,
+    });
+  }
+
+  function getOrCreateMarker(place, hasFriends) {
+    const vis = computeMarkerVisual(place, hasFriends);
+    let marker = markerCache.get(place.id);
+    if (!marker) {
+      marker = L.marker([place.lat, place.lon], { icon: buildMarkerIcon(vis) });
+      marker.on("click", () => openPlaceDetail(place.id));
+      markerCache.set(place.id, marker);
+      markerKeyCache.set(place.id, vis.key);
+    } else if (markerKeyCache.get(place.id) !== vis.key) {
+      marker.setIcon(buildMarkerIcon(vis));
+      markerKeyCache.set(place.id, vis.key);
+    }
+    return marker;
+  }
+
+  function updateSingleMarker(placeId) {
+    const marker = markerCache.get(placeId);
+    const place = state.placesById.get(placeId);
+    if (!marker || !place) return;
+    const vis = computeMarkerVisual(place, state.friends.length > 0);
+    if (markerKeyCache.get(placeId) !== vis.key) {
+      marker.setIcon(buildMarkerIcon(vis));
+      markerKeyCache.set(placeId, vis.key);
+    }
+  }
+
+  function computeFilteredIdSig(list) {
+    let sum = 0;
+    let xor = 0;
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i]._idHash;
+      sum = (sum + h) >>> 0;
+      xor = (xor ^ h) >>> 0;
+    }
+    return `${list.length}:${friendsVersion}:${sum}:${xor}`;
+  }
+
+  function renderMapMarkers(force = false) {
     if (!clusterGroup) return;
+    if (!isMapVisible()) {
+      mapDirty = true;
+      return;
+    }
+    const sig = computeFilteredIdSig(state.filteredPlaces);
+    mapDirty = false;
+    if (!force && sig === lastMapSetSig) {
+      return;
+    }
+    lastMapSetSig = sig;
     clusterGroup.clearLayers();
     const markers = [];
     const hasFriends = state.friends.length > 0;
 
     for (const p of state.filteredPlaces) {
       if (typeof p.lat !== "number" || typeof p.lon !== "number") continue;
-      const meta = GROUP_META[p.grup] || GROUP_META["Diğer"];
-      const myVote = state.votes[p.id] || "";
-      const stats = hasFriends ? getPlaceVoteStats(p.id) : null;
-
-      let voteClass = "";
-      let badgeHtml = "";
-      if (myVote === "g") {
-        voteClass = "vote-g";
-        badgeHtml = `<span class="marker-badge">⭐</span>`;
-      } else if (myVote === "b") {
-        voteClass = "vote-b";
-        badgeHtml = `<span class="marker-badge">🤔</span>`;
-      } else if (myVote === "x") {
-        voteClass = "vote-x";
-        badgeHtml = `<span class="marker-badge">✖</span>`;
-      }
-
-      if (stats && stats.stars.length >= 2) {
-        voteClass += " shared-hot";
-        badgeHtml = `<span class="marker-badge">${stats.stars.length}⭐</span>`;
-      }
-
-      const icon = L.divIcon({
-        className: "custom-marker-wrap",
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-        html: `<div class="marker-pin ${voteClass}" style="background:${meta.color}">${meta.icon}${badgeHtml}</div>`,
-      });
-
-      const marker = L.marker([p.lat, p.lon], { icon });
-      marker.on("click", () => openPlaceDetail(p.id));
-      markers.push(marker);
+      markers.push(getOrCreateMarker(p, hasFriends));
     }
 
     clusterGroup.addLayers(markers);
@@ -847,7 +988,13 @@
       state.votes[placeId] = vote;
     }
     storageSet(STORAGE_KEYS.VOTES, state.votes);
-    applyFiltersAndRender();
+    if (state.filters.status !== "all" || state.filters.together) {
+      applyFiltersAndRender();
+      return;
+    }
+    renderStatusCounts();
+    renderPlaceList(false);
+    updateSingleMarker(placeId);
   }
 
   function openPlaceDetail(placeId) {
@@ -1026,10 +1173,20 @@
     } else {
       state.friends.push(friendData);
     }
+    friendsVersion++;
     storageSet(STORAGE_KEYS.FRIENDS, state.friends);
     updateFriendsUI();
     applyFiltersAndRender();
     if (!document.getElementById("ortakModal").classList.contains("hidden")) renderOrtakTab();
+    if (!state.extraLoaded) {
+      const ids = [...friendData.g, ...friendData.b, ...friendData.x];
+      if (ids.some((id) => !state.placesById.has(String(id)))) {
+        ensureExtraPlacesLoaded().then(() => {
+          applyFiltersAndRender();
+          if (!document.getElementById("ortakModal").classList.contains("hidden")) renderOrtakTab();
+        });
+      }
+    }
   }
 
   function updateFriendsUI() {
@@ -1089,6 +1246,7 @@
       `;
       pill.querySelector(".friend-remove").addEventListener("click", () => {
         state.friends.splice(i, 1);
+        friendsVersion++;
         storageSet(STORAGE_KEYS.FRIENDS, state.friends);
         updateFriendsUI();
         applyFiltersAndRender();
@@ -1512,15 +1670,21 @@ ${folders}
     document.getElementById("viewListBtn").addEventListener("click", () => setMobileView("list"));
     document.getElementById("viewMapBtn").addEventListener("click", () => setMobileView("map"));
 
-    // Arama
+    // Arama (220 ms debounce)
     const searchInput = document.getElementById("searchInput");
     const clearSearchBtn = document.getElementById("clearSearchBtn");
+    let searchDebounceTimer = null;
     searchInput.addEventListener("input", () => {
-      state.filters.search = searchInput.value;
-      clearSearchBtn.classList.toggle("hidden", !searchInput.value);
-      applyFiltersAndRender();
+      const val = searchInput.value;
+      clearSearchBtn.classList.toggle("hidden", !val);
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        state.filters.search = val;
+        applyFiltersAndRender();
+      }, 220);
     });
     clearSearchBtn.addEventListener("click", () => {
+      clearTimeout(searchDebounceTimer);
       searchInput.value = "";
       state.filters.search = "";
       clearSearchBtn.classList.add("hidden");
@@ -1555,9 +1719,24 @@ ${folders}
     const filtersModal = document.getElementById("filtersModal");
     document.getElementById("toggleFiltersBtn").addEventListener("click", () => {
       filtersModal.classList.remove("hidden");
+      if (filterDrawerDirty) {
+        renderFilterDrawerOptions();
+        filterDrawerDirty = false;
+      }
     });
     document.getElementById("applyFiltersBtn").addEventListener("click", () => {
       filtersModal.classList.add("hidden");
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (map && isMapVisible() && mapDirty) {
+          map.invalidateSize();
+          renderMapMarkers(false);
+        }
+      }, 150);
     });
 
     const resetAllFilters = () => {
@@ -1618,10 +1797,18 @@ ${folders}
     });
     document.getElementById("showUnimportantMounds").addEventListener("change", (e) => {
       state.filters.showUnimportantMounds = e.target.checked;
+      if (e.target.checked && !state.extraLoaded) {
+        ensureExtraPlacesLoaded().then(() => applyFiltersAndRender());
+        return;
+      }
       applyFiltersAndRender();
     });
     document.getElementById("showHiddenRecords").addEventListener("change", (e) => {
       state.filters.showHidden = e.target.checked;
+      if (e.target.checked && !state.extraLoaded) {
+        ensureExtraPlacesLoaded().then(() => applyFiltersAndRender());
+        return;
+      }
       applyFiltersAndRender();
     });
     document.getElementById("minRatingSelect").addEventListener("change", (e) => {
@@ -1850,13 +2037,7 @@ ${folders}
       const res = await fetch("./data/yerler.json");
       if (!res.ok) throw new Error("Veri yüklenemedi");
       const raw = await res.json();
-      state.places = raw.map((p) => ({
-        ...p,
-        _foldedName: foldTr(p.name),
-        _foldedCity: foldTr(p.city),
-        _foldedDistrict: foldTr(p.district || ""),
-        _w: 0.5 + (p.wikipedia_tr || p.wikidata_id ? 1.5 : 0) + (p.image_url ? 0.5 : 0) + (p.muzekart === "evet" ? 1.5 : 0),
-      }));
+      state.places = decoratePlaces(raw);
       for (const p of state.places) {
         state.placesById.set(p.id, p);
       }
@@ -1865,6 +2046,18 @@ ${folders}
       initKume();
       handleIncomingHash();
       if (state.nearbyAutoWanted && state.startNearby) state.startNearby(true);
+
+      const hasMissingVoteId =
+        Object.keys(state.votes).some((id) => !state.placesById.has(id)) ||
+        state.friends.some((f) => [...f.g, ...f.b, ...f.x].some((id) => !state.placesById.has(String(id))));
+      if (hasMissingVoteId) {
+        ensureExtraPlacesLoaded().then(() => {
+          renderStatusCounts();
+          if (state.filters.status !== "all" || state.filters.together || state.filters.showHidden || state.filters.showUnimportantMounds) {
+            applyFiltersAndRender();
+          }
+        });
+      }
     } catch {
       document.getElementById("listSummary").textContent = "Veri yüklenirken hata oluştu.";
       showToast("yerler.json yüklenemedi. Sayfayı yenileyin.");

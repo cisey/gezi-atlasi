@@ -14,6 +14,7 @@ from collections import Counter
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 GIRDI = sys.argv[1] if len(sys.argv) > 1 else os.path.join(KLASOR, "..", "gezi_veri_turkiye.json")
 CIKTI = os.path.join(KLASOR, "data", "yerler.json")
+CIKTI_DIGER = os.path.join(KLASOR, "data", "yerler_diger.json")
 
 GORSEL_HEPSINI_GOSTER = False  # False: sadece Wikimedia görselleri tutulur (telif/hotlink riski)
 
@@ -349,9 +350,14 @@ def main():
                 gp_n += 1
         print("Google puanı eklenen kayıt:", gp_n)
 
+    gorunen = [k for k in cikti if k["gizli"] != "evet" and k["onem"] != "dusuk"]
+    diger = [k for k in cikti if k["gizli"] == "evet" or k["onem"] == "dusuk"]
+
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     with open(CIKTI, "w", encoding="utf-8") as f:
-        json.dump(cikti, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump(gorunen, f, ensure_ascii=False, separators=(",", ":"))
+    with open(CIKTI_DIGER, "w", encoding="utf-8") as f:
+        json.dump(diger, f, ensure_ascii=False, separators=(",", ":"))
 
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -365,7 +371,6 @@ def main():
 
     gizli_n = sum(1 for k in cikti if k["gizli"] == "evet")
     dusuk_n = sum(1 for k in cikti if k["gizli"] != "evet" and k["onem"] == "dusuk")
-    gorunen = [k for k in cikti if k["gizli"] != "evet" and k["onem"] != "dusuk"]
     print("Toplam kayıt:", len(cikti))
     print("Gizli:", gizli_n, "| Önemsiz (varsayılan gizli):", dusuk_n, "| Varsayılan görünen:", len(gorunen))
     print("Wikimedia fotoğrafı olan:", sum(1 for k in cikti if k["image_url"]),
@@ -375,7 +380,8 @@ def main():
         print("UYARI tanınmayan il adları:", dict(bilinmeyen_il))
     print("Görünen yer, il bazında (ilk 12):", Counter(k["city"] for k in gorunen).most_common(12))
     print("Görünen, tür bazında:", Counter(k["tur"] for k in gorunen).most_common(12))
-    print("Dosya:", CIKTI, "(%.1f MB)" % (os.path.getsize(CIKTI) / 1048576))
+    print("Dosya:", CIKTI, "(%.2f MB)" % (os.path.getsize(CIKTI) / 1048576),
+          "|", CIKTI_DIGER, "(%.2f MB)" % (os.path.getsize(CIKTI_DIGER) / 1048576))
     return 0
 
 
