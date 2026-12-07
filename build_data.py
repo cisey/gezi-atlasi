@@ -137,10 +137,14 @@ CIFT_KAYIT_IDLER = {
     "2425", "5836", "273", "779", "2960", "3066", "30816", "6134", "2863", "5975",
     "6", "osm-relation-7745955", "osm-way-989126381", "osm-way-748554782", "osm-way-1145126994", "1476",
     "osm-way-183688288", "4105",
+    "1936", "osm-node-4352704449", "osm-way-931323702", "mzk-140", "4723", "4569", "31018",
+    "osm-node-14269313022", "7592", "1507", "8526", "33775", "615", "10227", "7953", "8", "3460",
+    "osm-node-6653655071",
 }
 TEKIL_OLMAYAN_IDLER = {
     "909", "3045", "32639", "41521", "41624", "996", "3281", "3282", "3284", "41582", "41608", "2924", "10767",
     "41515", "780", "1408", "1409", "7577", "41518", "41544", "2532",
+    "41478", "41473", "41467", "41530", "1073", "osm-way-1245813908",
 }
 AD_DUZELTME = {
     "224": "Büyük Buğday Hanı", "627": "Bakırcılar Çarşısı", "1229": "İhsanbey Kasteli", "1231": "Pişirici Kasteli",
@@ -152,6 +156,7 @@ AD_DUZELTME = {
     "829": "Eski Kahta Selçuklu Köprüsü (Şeytan Köprüsü)", "5903": "Turuş (Tharsa) Kaya Mezarları",
     "5978": "Fırat Arsameia'sı (Gerger)", "2685": "Sevdilli Hanı Kalıntıları",
     "896": "Savaşan Köyü Batık Minare", "4623": "Şanlıurfa Mutfak Müzesi",
+    "1411": "Athena Tapınağı", "7622": "Ihlara Vadisi", "1329": "Karatepe-Aslantaş Açık Hava Müzesi",
 }
 OZEL_DUZELTME = {
     "7574": {"tur": "Antik Kent / Ören Yeri", "ziyaret_suresi": "1-2 saat", "ziyaret_dk": 90},
@@ -164,6 +169,7 @@ OZEL_DUZELTME = {
     "1368": {"tur": "Kale", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68},
     "10289": {"tur": "Mağara", "ziyaret_suresi": "45-90 dk", "ziyaret_dk": 68},
     "4047": {"muzekart": "evet"},
+    "4057": {"muzekart": "evet"},
     "2621": {"tur": "Yerleşim / Kasaba", "ziyaret_suresi": "2-3 saat", "ziyaret_dk": 150},
     "4625": {"lat": 37.144258, "lon": 38.79277},
 }
@@ -600,13 +606,18 @@ def main():
                 k["muzekart"] = "evet"
                 if k.get("onem") == "dusuk":
                     k["onem"] = ""
-                if k["gizli"] == "evet" and k["gizli_sebep"] not in ("çift kayıt", "hatalı yorum kaydı"):
+                if k["gizli"] == "evet" and k["gizli_sebep"] not in ("çift kayıt", "hatalı yorum kaydı", "gezilecek tekil nokta değil"):
                     k["gizli"], k["gizli_sebep"] = "", ""
         print("Müzekart işaretli:", sum(1 for k in cikti if k.get("muzekart")),
               "| bunlardan gizli kalan:", sum(1 for k in cikti if k.get("muzekart") and k["gizli"] == "evet"))
 
     # Müzekart eşleştirme (liste dosyası varsa)
     if muze_adlari:
+        muzekart_jenerik_atla = JENERIK_TEK_ADLAR | set(IL_ESLEME.keys()) | {
+            "bodrum", "amasra", "yeralti sehri", "antik tiyatro", "arkeoloji muzesi",
+            "etnografya muzesi", "etnografya", "ataturk muzesi", "tumulus", "magara",
+            "tiyatro", "manastir", "kaya mezari", "moukaporis",
+        }
         eslesen = set()
         for k in cikti:
             if k["tur"] not in ("Müze", "Antik Kent / Ören Yeri", "Kale", "Kilise / Manastır", "Külliye",
@@ -615,6 +626,8 @@ def main():
                                 "Mağara", "Tarihi Yapı (Diğer)", "Su Yapısı", "Çarşı", "Medrese"):
                 continue
             a = norm_ad(k["name"])
+            if a in muzekart_jenerik_atla:
+                continue
             for m in muze_adlari:
                 if m["il"] and fold(k["city"]) != m["il"]:
                     continue
