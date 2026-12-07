@@ -136,7 +136,7 @@ CIFT_KAYIT_IDLER = {
     "5", "184", "4627", "305", "225", "490", "3560", "3434", "94", "13304", "4931", "5805", "87", "4389", "3053",
     "2425", "5836", "273", "779", "2960", "3066", "30816", "6134", "2863", "5975",
     "6", "osm-relation-7745955", "osm-way-989126381", "osm-way-748554782", "osm-way-1145126994", "1476",
-    "osm-way-183688288",
+    "osm-way-183688288", "4105",
 }
 TEKIL_OLMAYAN_IDLER = {
     "909", "3045", "32639", "41521", "41624", "996", "3281", "3282", "3284", "41582", "41608", "2924", "10767",
@@ -589,7 +589,7 @@ def main():
                 kayit["tur"] in ("Antik Kent / Ören Yeri", "Türbe / Mezar", "Köprü", "Su Yapısı", "Diğer", "Cami",
                                  "Tarihi Konak / Ev", "Kilise / Manastır", "Çeşme / Sebil"):
             kayit["onem"] = "dusuk"
-        if kayit["kaynak"] == "ek_yer" or rid == "2621":
+        if kayit["kaynak"] == "ek_yer" or rid in ("2621", "osm-way-1138701021"):
             kayit["onem"] = ""
         cikti.append(kayit)
 
