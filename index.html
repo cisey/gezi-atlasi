@@ -21,8 +21,11 @@
           <strong>Türkiye Gezi</strong>
         </div>
 
-        <!-- 1. Satır: Arama + Süz + ⋯ Menü -->
+        <!-- 1. Satır: Menü + Arama + Süz + ⋯ Menü -->
         <div class="search-bar-row">
+          <button id="openNavBtn" type="button" class="btn-icon-pill btn-menu-toggle" aria-label="Menü ve rehberler" aria-controls="navDrawer" aria-expanded="false" title="Menü ve Rehberler">
+            <span aria-hidden="true">☰</span>
+          </button>
           <div class="search-input-wrap">
             <span class="search-icon" aria-hidden="true">🔍</span>
             <input id="searchInput" type="search" placeholder="Yer veya şehir ara..." autocomplete="off" enterkeyhint="search">
@@ -126,6 +129,43 @@
       <div id="map" class="map"></div>
       <div class="offline-tile-note">Çevrimdışı modda harita karoları yüklenmeyebilir.</div>
     </main>
+  </div>
+
+  <!-- Sol Gezinti & Rehber Menüsü -->
+  <div id="navDrawer" class="nav-drawer" aria-hidden="true">
+    <div class="nav-drawer-backdrop" data-close-nav="true"></div>
+    <nav class="nav-drawer-panel" aria-label="Site menüsü ve rehberler">
+      <div class="nav-drawer-head">
+        <div class="nav-brand">
+          <span aria-hidden="true">🗺️</span>
+          <strong>Türkiye Gezi</strong>
+        </div>
+        <button id="closeNavBtn" type="button" class="modal-close" aria-label="Menüyü kapat">✕</button>
+      </div>
+      <div class="nav-drawer-body">
+        <a href="./rehberler/" class="nav-primary-link">
+          <span>📚 Tüm İl &amp; İlçe Rehberleri</span>
+          <small id="navTotalMeta">81 İl →</small>
+        </a>
+        <div id="navContextLink" class="nav-context-slot hidden"></div>
+
+        <div class="nav-section-label">Araçlar</div>
+        <div class="nav-quick-grid">
+          <button type="button" class="nav-quick-btn" data-nav-action="plan">🗓️ Günlük Plan</button>
+          <button type="button" class="nav-quick-btn" data-nav-action="ortak">👥 Birlikte</button>
+          <button type="button" class="nav-quick-btn" data-nav-action="kume">🚶 Kümeler</button>
+          <button type="button" class="nav-quick-btn" data-nav-action="share">📤 Paylaş</button>
+        </div>
+
+        <div class="nav-section-label">İl &amp; İlçe Rehberleri</div>
+        <div class="nav-search-wrap">
+          <span class="nav-search-icon" aria-hidden="true">🔍</span>
+          <input id="navGuideSearch" type="search" placeholder="İl veya ilçe ara (ör. Urfa, Eyyübiye)..." autocomplete="off">
+          <button id="navGuideSearchClear" type="button" class="icon-clear hidden" aria-label="Aramayı temizle">✕</button>
+        </div>
+        <div id="navGuideList" class="nav-guide-list"></div>
+      </div>
+    </nav>
   </div>
 
   <!-- Süzgeç Çekmecesi Modalı -->

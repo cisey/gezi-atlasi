@@ -99,16 +99,20 @@ def donem_normal(d):
     return ""
 
 
-def ilce_duzelt(d):
+def ilce_duzelt(d, city=""):
     if not d:
         return ""
-    d = d.strip()
+    d = re.sub(r"\s+district$", "", d.strip(), flags=re.I).strip()
     fl = fold(d)
-    if fl in ("prince islands", "princes islands", "princes' islands", "adalar district"):
+    if fl in ("prince islands", "princes islands", "princes' islands", "adalar"):
         return "Adalar"
+    if fl in ("marmara ereglisi", "marmaraereglisi"):
+        return "Marmaraereğlisi"
     if fl in ("central", "merkez ilce"):
         return "Merkez"
-    if re.search(r"\bmerkez( ilçe)?\)?$", tr_lower(d)):
+    if re.search(r"\bmerkez(i| ilçe)?\)?$", tr_lower(d)):
+        return "Merkez"
+    if city and fl == fold(city):
         return "Merkez"
     if d == d.upper() and any(c.isalpha() for c in d):
         return " ".join(w[:1].upper() + tr_lower(w[1:]) if w[:1] != "İ" else "İ" + tr_lower(w[1:]) for w in d.split())
@@ -168,7 +172,7 @@ def eksik_ilceleri_doldur(cikti):
             if minx <= lon <= maxx and miny <= lat <= maxy and _nokta_poligonda(lon, lat, outer):
                 if any(_nokta_poligonda(lon, lat, h) for h in holes):
                     continue
-                ilce_ad = "Merkez" if fold(ad) == fold(k.get("city", "")) else ilce_duzelt(ad)
+                ilce_ad = ilce_duzelt(ad, k.get("city", ""))
                 if ilce_ad:
                     k["district"] = ilce_ad
                     doldurulan += 1
@@ -635,7 +639,7 @@ def main():
             ad = AD_DUZELTME[rid]
 
         kayit = {
-            "id": rid, "name": ad, "city": il, "district": ilce_duzelt(r.get("district")),
+            "id": rid, "name": ad, "city": il, "district": ilce_duzelt(r.get("district"), il),
             "lat": r["lat"], "lon": r["lon"], "tur": tur, "ziyaret_suresi": sure, "ziyaret_dk": sure_dk(sure),
             "donem": donem_normal(r.get("donem")), "donem_kaynagi": r.get("donem_kaynagi") or "",
             "gizli": gizli, "gizli_sebep": sebep,

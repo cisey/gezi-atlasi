@@ -114,7 +114,13 @@
         konum = { lat: pos.coords.latitude, lon: pos.coords.longitude };
         if (sonra) sonra();
       },
-      () => alert("Konum izni alınamadı."),
+      () => {
+        alert("Konum izni alınamadı.");
+        if (sirala.value === "yakin") {
+          sirala.value = "skor";
+          draw();
+        }
+      },
       { enableHighAccuracy: false, timeout: 9000 }
     );
   }
