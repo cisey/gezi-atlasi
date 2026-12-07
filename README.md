@@ -78,7 +78,6 @@ python rehber_uret.py
 
 ## 🙏 Veri Kaynakları
 
-- [kahvetabela.com](https://kahvetabela.com/)
 - OpenStreetMap, Wikidata ve Türkçe Vikipedi
 - T.C. Kültür ve Turizm Bakanlığı Müzekart listesi
 - Google Haritalar puan ve yorum verileri

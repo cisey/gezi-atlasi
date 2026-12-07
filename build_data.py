@@ -184,8 +184,6 @@ def eksik_ilceleri_doldur(cikti):
 def gorsel_temizle(url):
     if not url:
         return ""
-    if url.startswith("/"):
-        url = "https://kahvetabela.com" + url
     if "/api/wm-image?" in url:
         q = up.parse_qs(up.urlparse(url).query)
         if q.get("url"):
@@ -202,7 +200,7 @@ def wiki_duzelt(u):
     return u or ""
 
 
-# ---------- Elle yapılan düzeltmeler (kahvetabela kimlikleriyle) ----------
+# ---------- Elle yapılan düzeltmeler ----------
 CIFT_KAYIT_IDLER = {
     "5", "184", "4627", "305", "225", "490", "3560", "3434", "94", "13304", "4931", "5805", "87", "4389", "3053",
     "2425", "5836", "273", "779", "2960", "3066", "30816", "6134", "2863", "5975",
@@ -503,7 +501,7 @@ def cift_kayitlari_birlestir(cikti, gp_veri):
                     dist_bucket = 0 if dg < 0.15 else 1
                 has_mzk = 0 if m.get("muzekart") == "evet" else 1
                 meta_score = -((1 if m.get("wikipedia_tr") else 0) + (1 if m.get("image_url") else 0))
-                src_rank = 0 if m.get("kaynak") in ("kahvetabela", "ek_yer") else 1
+                src_rank = 0 if m.get("kaynak") in ("ana", "ek_yer") else 1
                 return (is_eski, is_en, dist_bucket, has_mzk, meta_score, src_rank, len(m["name"]))
 
             grup.sort(key=rank)
@@ -638,13 +636,16 @@ def main():
         if rid in AD_DUZELTME:
             ad = AD_DUZELTME[rid]
 
+        kaynak_ham = r.get("kaynak") or "ana"
+        if kaynak_ham not in ("osm", "ek_yer", "muzekart"):
+            kaynak_ham = "ana"
         kayit = {
             "id": rid, "name": ad, "city": il, "district": ilce_duzelt(r.get("district"), il),
             "lat": r["lat"], "lon": r["lon"], "tur": tur, "ziyaret_suresi": sure, "ziyaret_dk": sure_dk(sure),
             "donem": donem_normal(r.get("donem")), "donem_kaynagi": r.get("donem_kaynagi") or "",
             "gizli": gizli, "gizli_sebep": sebep,
             "wikipedia_tr": wiki_duzelt(r.get("wikipedia_tr")), "wikidata_id": r.get("wikidata_id") or "",
-            "image_url": gorsel_temizle(r.get("image_url")), "kaynak": r.get("kaynak") or "kahvetabela",
+            "image_url": gorsel_temizle(r.get("image_url")), "kaynak": kaynak_ham,
         }
         if rid in OZEL_DUZELTME:
             kayit.update(OZEL_DUZELTME[rid])
