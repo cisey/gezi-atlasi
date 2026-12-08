@@ -383,6 +383,131 @@ def _gmaps_koord(gp_kay):
     return (float(m.group(1)), float(m.group(2))) if m else (None, None)
 
 
+GOOGLE_DOGRULANMIS = {
+    "ek-edirne-selimiye-camii": "ChIJlbOvxnUvsxQReyK2HRS8dUU",
+    "ek-antep-hayvanat-bahcesi": "ChIJQUzuq4PkMRURPgDnCuBk7U4",
+}
+# Bu kartlar doğrudan açılarak ad, adres ve yorum sayısı kontrol edildi.
+GOOGLE_DOGRULANMIS_CID = {
+    "367": ("6045954504703700348", "St. Jean Kilisesi"),
+    "7913": ("11486359621596647204", "Tarihi Roma Hamamı"),
+    "ek-urfa-eyup-makami": ("11810423486393592733", "Hz. Eyyub (A.S.) Sabır Makamı"),
+}
+GOOGLE_PUAN_ALANLARI = ("google_puan", "google_oy", "google_skor", "google_place_id", "google_cid")
+
+
+def google_kimlik(kayit):
+    url = up.urlsplit(kayit.get("gmaps_url") or "")
+    if url.scheme != "https" or url.hostname not in {"www.google.com", "maps.google.com"}:
+        return "", "", ""
+    params = up.parse_qs(url.query)
+    pid = (params.get("query_place_id") or [""])[0]
+    cid = (params.get("cid") or [""])[0]
+    if "/maps/place/" in url.path:
+        url_yol = up.unquote(url.path)
+        m = re.search(r"!\d+s(ChIJ[\w-]+)", url_yol)
+        pid = m[1] if m else pid
+        ftid = re.search(r"!1s0x[\da-f]+:0x([\da-f]+)", url_yol, re.I)
+        if ftid:
+            cid = str(int(ftid[1], 16))
+    pid = pid if re.fullmatch(r"[A-Za-z0-9_-]+", pid) else ""
+    cid = cid if re.fullmatch(r"\d+", cid) else ""
+    return pid, cid, pid or cid
+
+
+def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
+    """Aynı Google kartının puanını yalnızca doğrulanabilen mekâna bağla."""
+    gruplar = {}
+    incelenen = set()
+    onayli_cid_idleri = {cid: yid for yid, (cid, _) in GOOGLE_DOGRULANMIS_CID.items()}
+    for yer in yerler:
+        yid = yer["id"]
+        onayli = GOOGLE_DOGRULANMIS.get(yid)
+        cid_kaydi = GOOGLE_DOGRULANMIS_CID.get(yid)
+        if cid_kaydi:
+            yer["google_cid"] = cid_kaydi[0]
+            incelenen.add(yid)
+        if onayli:
+            yer["google_place_id"] = onayli
+            incelenen.add(yid)
+        puan = puanlar.get(yid)
+        if not puan or puan.get("durum") != "ok":
+            continue
+        pid, cid, kimlik = google_kimlik(puan)
+        if (onayli and pid != onayli) or (cid_kaydi and cid != cid_kaydi[0]):
+            del puanlar[yid]
+            continue
+        if cid in onayli_cid_idleri:
+            kimlik = cid
+        if kimlik:
+            gruplar.setdefault(kimlik, []).append((yer, puan, pid))
+
+    for pid, grup in gruplar.items():
+        onayli_id = onayli_cid_idleri.get(pid) or next(
+            (yid for yid, deger in GOOGLE_DOGRULANMIS.items() if deger == pid), None
+        )
+        if onayli_id is not None:
+            secenekler = [puan for _, puan, _ in grup if puan.get("puan") and puan.get("oy")]
+            if secenekler:
+                puanlar[onayli_id] = max(secenekler, key=lambda p: (p.get("tarih") or "", p["oy"]))
+        elif len(grup) == 1:
+            yer, puan, place_id = grup[0]
+            lat, lon = _gmaps_koord(puan)
+            if lat is None or _dist_km(yer, {"lat": lat, "lon": lon}) <= 2:
+                if place_id and yer["id"] not in GOOGLE_DOGRULANMIS:
+                    yer["google_place_id"] = place_id
+                continue
+        else:
+            ayni_ad = [
+                yer for yer, puan, _ in grup if puan.get("kaynak_ad")
+                and norm_cift_ad(yer["name"])[1] == norm_cift_ad(puan["kaynak_ad"])[1]
+                and yer.get("gizli") != "evet" and yer.get("onem") != "dusuk"
+                and float(puan.get("mesafe_m") or 0) <= 2000
+            ]
+            onayli_id = ayni_ad[0]["id"] if len(ayni_ad) == 1 else None
+
+        for yer, puan, place_id in grup:
+            yid = yer["id"]
+            if yid == onayli_id:
+                if place_id:
+                    yer["google_place_id"] = place_id
+            else:
+                puanlar.pop(yid, None)
+                incelenen.add(yid)
+
+    for yid, pid in GOOGLE_DOGRULANMIS.items():
+        if yid not in puanlar or puanlar[yid].get("durum") != "ok":
+            aday = next((a for a in adaylar.get(yid, {}).get("adaylar", [])
+                         if google_kimlik(a)[0] == pid and a.get("puan") and a.get("oy")), None)
+            if aday:
+                puanlar[yid] = {**aday, "durum": "ok"}
+    for yid, (_, ad) in GOOGLE_DOGRULANMIS_CID.items():
+        if puanlar.get(yid, {}).get("durum") == "ok":
+            continue
+        aday = next((a for a in adaylar.get(yid, {}).get("adaylar", [])
+                     if fold(a.get("ad")) == fold(ad) and not a.get("ticari")
+                     and a.get("puan") and a.get("oy")), None)
+        if aday:
+            puanlar[yid] = {**aday, "durum": "ok"}
+    return incelenen
+
+
+def google_puanlarini_isle(yerler, puanlar, adaylar):
+    for yer in yerler:
+        for alan in GOOGLE_PUAN_ALANLARI:
+            yer.pop(alan, None)
+    incelenen = google_eslesmelerini_denetle(yerler, puanlar, adaylar)
+    islenen = 0
+    for yer in yerler:
+        puan = puanlar.get(yer["id"])
+        if puan and puan.get("durum") == "ok" and puan.get("puan") and puan.get("oy"):
+            yer["google_puan"] = round(float(puan["puan"]), 1)
+            yer["google_oy"] = int(puan["oy"])
+            yer["google_skor"] = float(puan.get("skor") or yer["google_puan"])
+            islenen += 1
+    return incelenen, islenen
+
+
 def ayni_yer_mi(a, b, dist_km, gp_veri):
     norm_a, ns_a = norm_cift_ad(a["name"])
     norm_b, ns_b = norm_cift_ad(b["name"])
@@ -407,7 +532,7 @@ def ayni_yer_mi(a, b, dist_km, gp_veri):
         return False
     if not ga.get("kaynak_ad") or fold(ga.get("kaynak_ad")) != fold(gb.get("kaynak_ad")):
         return False
-    if a.get("google_puan") != b.get("google_puan") or a.get("google_oy") != b.get("google_oy"):
+    if ga.get("puan") != gb.get("puan") or ga.get("oy") != gb.get("oy"):
         return False
     if dist_km > 1.5:
         return False
@@ -520,14 +645,11 @@ def cift_kayitlari_birlestir(cikti, gp_veri):
                 for alan in ("wikipedia_tr", "wikidata_id", "image_url", "district", "donem", "donem_kaynagi"):
                     if not keep.get(alan) and drop.get(alan):
                         keep[alan] = drop[alan]
-                if not keep.get("google_puan") and drop.get("google_puan"):
-                    for g_alan in ("google_puan", "google_oy", "google_skor"):
-                        keep[g_alan] = drop[g_alan]
                 drop["gizli"] = "evet"
                 drop["gizli_sebep"] = f"çift kayıt: {keep['name']}"
                 en_uzak += 1
 
-            if glat is not None:
+            if glat is not None and keep["id"] not in GOOGLE_DOGRULANMIS:
                 dg = _dist_km(keep, {"lat": glat, "lon": glon})
                 if 0.05 <= dg <= 2.0:
                     keep["lat"] = round(glat, 6)
@@ -582,6 +704,14 @@ def main():
             ek = json.load(f)
         ham = ham + ek
         print("Ek yerler dosyasından eklenen kayıt:", len(ek))
+    if not any(str(y["id"]) == "ek-edirne-selimiye-camii" for y in ham):
+        # Edirne İl Kültür ve Turizm Müdürlüğü, Selimiye Camii.
+        ham.append({
+            "id": "ek-edirne-selimiye-camii", "name": "Selimiye Camii",
+            "city": "Edirne", "district": "Merkez", "lat": 41.6781, "lon": 26.5591,
+            "tur": "Cami", "ziyaret_suresi": "30-60 dk", "donem": "Osmanlı",
+            "wikipedia_tr": "https://tr.wikipedia.org/wiki/Selimiye_Camii", "kaynak": "ek_yer",
+        })
     mz_json = os.path.join(kok_dizin, "muzekart_temiz.json")
     if not os.path.exists(mz_json):
         mz_json = os.path.join(kok_dizin, "veri", "muzekart_temiz.json")
@@ -659,6 +789,11 @@ def main():
             kayit.update(OZEL_DUZELTME[rid])
             if "ziyaret_suresi" in OZEL_DUZELTME[rid] and "ziyaret_dk" not in OZEL_DUZELTME[rid]:
                 kayit["ziyaret_dk"] = sure_dk(kayit["ziyaret_suresi"])
+        if rid == "ek-antep-hayvanat-bahcesi":
+            # Burç Ormanı, Gaziantep Büyükşehir Belediyesi Doğal Yaşam Parkı.
+            kayit.update(lat=37.0379574, lon=37.2925799, district="Şahinbey")
+        if rid == "ek-urfa-eyup-makami":
+            kayit.update(lat=37.1324267, lon=38.7965549)
 
         kayit["grup"] = TUR_TO_GRUP.get(kayit["tur"], "Diğer")
 
@@ -735,17 +870,15 @@ def main():
     if os.path.exists(gp_yol):
         with open(gp_yol, encoding="utf-8") as f:
             gp_veri = json.load(f)
-        gp_n = 0
-        for k in cikti:
-            kay = gp_veri.get(k["id"])
-            if kay and kay.get("durum") == "ok" and kay.get("puan") and kay.get("oy"):
-                k["google_puan"] = round(float(kay["puan"]), 1)
-                k["google_oy"] = int(kay["oy"])
-                k["google_skor"] = float(kay.get("skor") or k["google_puan"])
-                gp_n += 1
-        print("Google puanı eklenen kayıt:", gp_n)
-
     cift_kayitlari_birlestir(cikti, gp_veri)
+
+    aday_yol = os.path.join(kok_dizin, "veri", "puan_adaylari.json")
+    adaylar = {}
+    if os.path.exists(aday_yol):
+        with open(aday_yol, encoding="utf-8") as f:
+            adaylar = json.load(f)
+    incelenen_google, gp_n = google_puanlarini_isle(cikti, gp_veri, adaylar)
+    print("Google puanı eklenen kayıt:", gp_n)
 
     # Google puanı, Vikipedi, Wikimedia fotoğrafı ve Müzekart'ı olmayan boş kayıtları varsayılan düşük öneme al
     bos_puansiz_n = 0
@@ -753,7 +886,7 @@ def main():
         if k["gizli"] != "evet" and k["onem"] != "dusuk":
             if (not k.get("google_puan") and not k.get("wikipedia_tr")
                     and not k.get("image_url") and k.get("muzekart") != "evet"
-                    and k.get("kaynak") != "ek_yer"):
+                    and k.get("kaynak") != "ek_yer" and k["id"] not in incelenen_google):
                 k["onem"] = "dusuk"
                 bos_puansiz_n += 1
     print("Verisiz puansız (düşük öneme alınan):", bos_puansiz_n)
@@ -800,6 +933,4 @@ if __name__ == "__main__":
     except Exception:
         import traceback
         traceback.print_exc()
-    if sys.stdin and sys.stdin.isatty():
-        input("\nKapatmak için Enter'a bas...")
     sys.exit(kod)

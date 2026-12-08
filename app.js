@@ -137,41 +137,18 @@
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  const GMAPS_NAME_OVERRIDES = {
-    "1231": "Pişirici Kasteli",
-    "1229": "İhsanbey Kasteli",
-    "999": "On Gözlü Köprü",
-    "28": "Reji Kilisesi",
-    "224": "Büyük Buğday Hanı",
-    "225": "Büyük Buğday Hanı",
-    "1060": "Halfeti Batık Minare",
-    "779": "Beşikli Mağara",
-    "2862": "Hemite Kaya Kabartması",
-  };
-
-  function cleanNameForMapsSearch(place) {
-    if (GMAPS_NAME_OVERRIDES[place.id]) {
-      return `${GMAPS_NAME_OVERRIDES[place.id]} ${place.city}`;
-    }
-    const base = String(place.name || "")
-      .replace(/,/g, " ")
-      .replace(/\s*\([^)]*\)\s*/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const clean = base || place.name;
-    if (foldTr(clean).includes(foldTr(place.city))) {
-      return clean;
-    }
-    return `${clean} ${place.city}`;
-  }
-
   function buildGoogleMapsPlaceUrl(place) {
-    const q = encodeURIComponent(cleanNameForMapsSearch(place));
-    return `https://www.google.com/maps/search/${q}/@${place.lat},${place.lon},19z`;
+    if (place.google_cid) {
+      return `https://www.google.com/maps?cid=${encodeURIComponent(place.google_cid)}`;
+    }
+    const coordinates = buildGoogleMapsCoordUrl(place);
+    return place.google_place_id
+      ? `${coordinates}&query_place_id=${encodeURIComponent(place.google_place_id)}`
+      : coordinates;
   }
 
   function buildGoogleMapsCoordUrl(place) {
-    return `https://www.google.com/maps/search/?api=1&query=${place.lat},${place.lon}`;
+    return `https://www.google.com/maps/search/?api=1&query=${place.lat}%2C${place.lon}`;
   }
 
   function formatDuration(mins) {
@@ -1043,7 +1020,8 @@
     }
 
     const gmapsOpen = buildGoogleMapsPlaceUrl(place);
-    const gmapsDir = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
+    const destinationId = place.google_place_id ? `&destination_place_id=${encodeURIComponent(place.google_place_id)}` : "";
+    const gmapsDir = `https://www.google.com/maps/dir/?api=1&destination=${place.lat}%2C${place.lon}${destinationId}`;
     const wikiBtn = place.wikipedia_tr
       ? `<a href="${escapeHtml(place.wikipedia_tr)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">📖 Vikipedi'de oku</a>`
       : "";
@@ -1072,7 +1050,7 @@
       </div>
       ${friendsHtml}
       <div class="detail-links">
-        <a href="${gmapsOpen}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">🗺️ Google Haritalar</a>
+        <a href="${gmapsOpen}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${place.google_place_id || place.google_cid ? "🗺️ Google Haritalar" : "📍 Konumu aç"}</a>
         <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🧭 Yol tarifi</a>
         <button id="detailShowOnMapBtn" type="button" class="btn btn-outline btn-sm">📍 Haritada göster</button>
         ${wikiBtn}

@@ -11,7 +11,6 @@
 import collections
 import html
 import json
-import math
 import os
 import re
 import time
@@ -19,7 +18,6 @@ import urllib.parse
 
 KOK = os.path.dirname(os.path.abspath(__file__))
 YERLER_YOL = os.path.join(KOK, "data", "yerler.json")
-PUANLAR_YOL = os.path.join(KOK, "..", "google_puanlar.json")
 CIKTI_KLASOR = os.path.join(KOK, "rehberler")
 SITEMAP_YOL = os.path.join(KOK, "sitemap.xml")
 ROBOTS_YOL = os.path.join(KOK, "robots.txt")
@@ -44,13 +42,6 @@ def slug_parca(s):
     return t or "diger"
 
 
-def dist_km(lat1, lon1, lat2, lon2):
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = p2 - p1, math.radians(lon2 - lon1)
-    h = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * 6371.0 * math.asin(math.sqrt(h))
-
-
 def ilde_eki(ad):
     """Türkçe ünlü uyumuna göre '-da / -de / -ta / -te' eki ekler (ör. Urfa'da, Antep'te)."""
     k = tr_fold(ad or "")
@@ -67,22 +58,16 @@ def ilde_eki(ad):
     return f"{ad}'{d}{v}"
 
 
-def gmaps_link(yer, gp_veri):
-    yid = str(yer["id"])
-    gp = gp_veri.get(yid) or {}
-    gurl = gp.get("gmaps_url") or ""
-    m = re.search(r"!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)", gurl)
-    if m:
-        glat, glon = float(m.group(1)), float(m.group(2))
-        if dist_km(yer["lat"], yer["lon"], glat, glon) <= 2.0:
-            return gurl.split("?")[0]
-    base = re.sub(r"\s*\([^)]*\)\s*", " ", yer["name"].replace(",", " "))
-    base = re.sub(r"\s+", " ", base).strip() or yer["name"]
-    q = base if tr_fold(yer["city"]) in tr_fold(base) else f"{base} {yer['city']}"
-    return f"https://www.google.com/maps/search/{urllib.parse.quote(q)}/@{yer['lat']},{yer['lon']},17z"
+def gmaps_link(yer):
+    if yer.get("google_cid"):
+        return "https://www.google.com/maps?" + urllib.parse.urlencode({"cid": yer["google_cid"]})
+    params = {"api": 1, "query": f"{yer['lat']},{yer['lon']}"}
+    if yer.get("google_place_id"):
+        params["query_place_id"] = yer["google_place_id"]
+    return "https://www.google.com/maps/search/?" + urllib.parse.urlencode(params)
 
 
-def kompakta_cevir(y, gp_veri):
+def kompakta_cevir(y):
     w = (
         0.5
         + (1.5 if (y.get("wikipedia_tr") or y.get("wikidata_id")) else 0)
@@ -104,7 +89,7 @@ def kompakta_cevir(y, gp_veri):
         "img": y.get("image_url") or "",
         "la": round(float(y["lat"]), 5),
         "lo": round(float(y["lon"]), 5),
-        "l": gmaps_link(y, gp_veri),
+        "l": gmaps_link(y),
         "wt": w,
     }
     # Bos alanlari cikar (boyutu kucultmek icin)
@@ -124,12 +109,11 @@ def sayfa_html_uret(
     geri_metin,
     ilce_serit_html,
     yerler_ham,
-    gp_veri,
     tarih,
     is_il=True,
     ilce_meta_listesi=None,
 ):
-    ogeler = [kompakta_cevir(y, gp_veri) for y in yerler_ham]
+    ogeler = [kompakta_cevir(y) for y in yerler_ham]
     puanli_n = sum(1 for x in ogeler if x.get("p"))
     mzk_n = sum(1 for x in ogeler if x.get("mz"))
 
@@ -458,18 +442,8 @@ def main():
     with open(YERLER_YOL, encoding="utf-8") as f:
         yerler = json.load(f)
 
-    gp_veri = {}
-    if os.path.exists(PUANLAR_YOL):
-        with open(PUANLAR_YOL, encoding="utf-8") as f:
-            gp_veri = json.load(f)
-
     tarih = time.strftime("%d.%m.%Y")
     os.makedirs(CIKTI_KLASOR, exist_ok=True)
-
-    # Eski .html rehber sayfalarini temizle (yetim dosya kalmasin)
-    for fn in os.listdir(CIKTI_KLASOR):
-        if fn.endswith(".html"):
-            os.remove(os.path.join(CIKTI_KLASOR, fn))
 
     illere_gore = collections.defaultdict(list)
     for y in yerler:
@@ -534,7 +508,6 @@ def main():
             geri_metin="← Tüm İller",
             ilce_serit_html=ilce_serit_il,
             yerler_ham=il_yerler,
-            gp_veri=gp_veri,
             tarih=tarih,
             is_il=True,
             ilce_meta_listesi=ilce_meta,
@@ -569,7 +542,6 @@ def main():
                 geri_metin=f"← {il}",
                 ilce_serit_html=ilce_serit_d,
                 yerler_ham=d_yerler,
-                gp_veri=gp_veri,
                 tarih=tarih,
                 is_il=False,
                 ilce_meta_listesi=None,
@@ -607,6 +579,10 @@ def main():
     sm_satirlari.append("</urlset>\n")
     atomik_yaz(SITEMAP_YOL, "\n".join(sm_satirlari))
     atomik_yaz(ROBOTS_YOL, f"User-agent: *\nAllow: /\n\nSitemap: {CANLI_KOK}/sitemap.xml\n")
+
+    for fn in os.listdir(CIKTI_KLASOR):
+        if fn.endswith(".html") and fn != "index.html" and fn not in olusturulan_dosyalar:
+            os.remove(os.path.join(CIKTI_KLASOR, fn))
 
     boyut_mb = sum(
         os.path.getsize(os.path.join(CIKTI_KLASOR, f))

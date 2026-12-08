@@ -245,7 +245,7 @@
       </div>
       <div class="row-actions">
         ${wikiBtn}
-        <a class="map-btn" href="${esc(x.l)}" target="_blank" rel="noopener noreferrer">🗺️ Harita</a>
+        <a class="map-btn" href="${esc(x.l)}" target="_blank" rel="noopener noreferrer">${/[?&](query_place_id|cid)=/.test(x.l) ? "🗺️ Harita" : "📍 Konumu aç"}</a>
       </div>
     </div>`;
   }
