@@ -236,6 +236,8 @@ AD_DUZELTME = {
     "10914": "Silivrikapı Hipojesi",
 }
 OZEL_DUZELTME = {
+    # MEB Okul Dışı Öğrenme Ortamları, Myra Örenyeri ziyaretçi konumu.
+    "4848": {"lat": 36.25868290, "lon": 29.98523561},
     "7574": {"tur": "Antik Kent / Ören Yeri", "ziyaret_suresi": "1-2 saat", "ziyaret_dk": 90},
     "4487": {"district": "Silvan", "lat": 38.14306, "lon": 41.00197},
     "3991": {"lat": 36.220037, "lon": 36.183863},
@@ -384,6 +386,22 @@ def _gmaps_koord(gp_kay):
 
 
 GOOGLE_DOGRULANMIS = {
+    # Adres ve kapsamı Google kartında doğrulanan Müzekart noktaları.
+    "412": "ChIJz4Po2onPuBQRzMTPW-kHn5g",  # Nysa
+    "452": "ChIJUyT7mrqMuxQR4XBIFVyGnqo",  # Teos
+    "4333": "ChIJa9AjYwS3fUARnQCzgtFPqpI",  # Tokat Atatürk Evi
+    "4713": "ChIJq6q6oitVg0ARzdNbTobor1E",  # Safranbolu Kent Tarih Müzesi
+    "4810": "ChIJo6L7LUdRuBQRlgZXLDcbm60",  # Sardes
+    "4836": "ChIJudygaDSFwxQRn0ixFR04RS4",  # Perge
+    "4848": "ChIJJ4_c9XDywRQRkvMbfox4qHQ",  # Myra
+    "4910": "ChIJQdwgfuEnwhQRcVpDJgbQMC4",  # Limyra
+    "4935": "ChIJC6kmgP42wBQRAe4gDAUD6g4",  # Pınara
+    "6136": "ChIJA50aoZD4uRQRFRtp8SsklPw",  # Bergama Akropolü
+    "7586": "ChIJOam7IwGMwxQRY8hKqb5xIlE",  # Termessos
+    "osm-node-5227841264": "ChIJp4RjNfGNzhQRIkRLCUpAtOE",  # Midas Yazılıkaya
+    "osm-way-692162182": "ChIJh-OsLZSGMRUR6IPaLI4d7HA",  # Zeugma
+    # Bu kart yanlışlıkla Hasan Efendi Çeşmesi'ne bağlanmıştı.
+    "osm-way-1568025382": "ChIJ3wK85ngvsxQRTb899JRHgmE",
     "ek-edirne-selimiye-camii": "ChIJlbOvxnUvsxQReyK2HRS8dUU",
     "ek-antep-hayvanat-bahcesi": "ChIJQUzuq4PkMRURPgDnCuBk7U4",
 }
@@ -509,6 +527,9 @@ def google_puanlarini_isle(yerler, puanlar, adaylar):
 
 
 def ayni_yer_mi(a, b, dist_km, gp_veri):
+    if {a["id"], b["id"]} == {"4848", "4958"}:
+        # Myra Örenyeri ile örenyerinin içindeki antik tiyatro ayrı duraklardır.
+        return False
     norm_a, ns_a = norm_cift_ad(a["name"])
     norm_b, ns_b = norm_cift_ad(b["name"])
     if not norm_a or not norm_b:

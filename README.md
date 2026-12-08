@@ -15,7 +15,7 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 - ☰ **Sol Rehber Menüsü:** Ana sayfanın solundan açılan menü ile 81 il ve 769 ilçe rehberine anlık arama, bağlamsal kısayol ve hızlı araçlarla tek tıkla erişim.
 - ⭐ **Google Puanı & Güvenilir Skor Sıralaması:** Google Haritalar puanı, yorum sayısı ve Bayesçi güvenilir skor ile yüksek oylu önemli durakları öne çıkarma.
 - 🎛️ **Kapsamlı Süzgeçler:** İl/ilçe, kategori, alt tür, ziyaret süresi, dönem, minimum puan/yorum sayısı, **🎫 Müzekart**, **📍 Yakınımda** mesafe süzgeci ve oylama durumu (⭐ / 🤔 / ✖).
-- 🚶 **402 Yürünebilir Gezi Kümesi:** Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki tarihi ve kültürel yoğunluk bölgelerini tek dokunuşla listeleme.
+- 🚶 **401 Yürünebilir Gezi Kümesi:** Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki tarihi ve kültürel yoğunluk bölgelerini tek dokunuşla listeleme.
 - 🗓️ **Günlük Rota Planlayıcı & Dışa Aktarım:** Seçili yerleri gün sayısına ve günlük gezi süresine göre en yakın komşu rotasına bölme; **KML**, **CSV** ve metin olarak dışa aktarma.
 - 👥 **Sunucusuz Arkadaş Paylaşımı:** Beğenileri URL hash (`#k=...`) üzerinden kodlayarak arkadaşlarla birleştirme ve ortak liste planlama.
 - 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, arama motoru dostu (`sitemap.xml`), `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
@@ -27,11 +27,11 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 |---|---:|
 | Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **6.478** |
 | Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **18.275** |
-| Google puanlı görünen yer | **4.861 (%75,0)** |
-| Doğrudan Google mekân kartı olan görünen yer | **1.598** |
-| Müzekartlı yerler (puanlı / toplam) | **360 / 414** |
+| Google puanlı görünen yer | **4.873 (%75,2)** |
+| Doğrudan Google mekân kartı olan görünen yer | **1.611** |
+| Müzekartlı yerler (puanlı / toplam) | **373 / 414** |
 | Statik HTML rehberleri (`81 il + 769 ilçe + 1 dizin`) | **851** |
-| Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **402** |
+| Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **401** |
 
 Ana uygulama ve il/ilçe rehberleri Google bağlantısı için aynı veriyi kullanır. Sabit mekân kimliği bulunmadığında bağlantı yerin koordinatını açar. Birden çok durak aynı Google kartına bağlandığında puan yalnızca kartın hangi durağa ait olduğu belirlenebiliyorsa yayımlanır. Kalan eski puanlar derleme girdisindeki anlık görüntülerdir.
 
@@ -47,7 +47,7 @@ gezi-planlayici/
 ├── data/
 │   ├── yerler.json        # Varsayılan görünen 6.478 yer
 │   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 11.797 kayıt
-│   └── kumeler.json       # 402 yürünebilir küme
+│   └── kumeler.json       # 401 yürünebilir küme
 ├── rehberler/
 │   ├── index.html         # 81 il & 769 ilçe dizin sayfası
 │   ├── <Il>.html          # 81 il rehber sayfası
