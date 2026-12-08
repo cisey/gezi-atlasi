@@ -747,6 +747,17 @@ def main():
 
     cift_kayitlari_birlestir(cikti, gp_veri)
 
+    # Google puanı, Vikipedi, Wikimedia fotoğrafı ve Müzekart'ı olmayan boş kayıtları varsayılan düşük öneme al
+    bos_puansiz_n = 0
+    for k in cikti:
+        if k["gizli"] != "evet" and k["onem"] != "dusuk":
+            if (not k.get("google_puan") and not k.get("wikipedia_tr")
+                    and not k.get("image_url") and k.get("muzekart") != "evet"
+                    and k.get("kaynak") != "ek_yer"):
+                k["onem"] = "dusuk"
+                bos_puansiz_n += 1
+    print("Verisiz puansız (düşük öneme alınan):", bos_puansiz_n)
+
     gorunen = [k for k in cikti if k["gizli"] != "evet" and k["onem"] != "dusuk"]
     diger = [k for k in cikti if k["gizli"] == "evet" or k["onem"] == "dusuk"]
 

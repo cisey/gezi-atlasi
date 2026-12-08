@@ -15,22 +15,22 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 - ☰ **Sol Rehber Menüsü:** Ana sayfanın solundan açılan menü ile 81 il ve 826 ilçe rehberine anlık arama, bağlamsal kısayol ve hızlı araçlarla tek tıkla erişim.
 - ⭐ **Google Puanı & Güvenilir Skor Sıralaması:** Google Haritalar puanı, yorum sayısı ve Bayesçi güvenilir skor ile yüksek oylu önemli durakları öne çıkarma.
 - 🎛️ **Kapsamlı Süzgeçler:** İl/ilçe, kategori, alt tür, ziyaret süresi, dönem, minimum puan/yorum sayısı, **🎫 Müzekart**, **📍 Yakınımda** mesafe süzgeci ve oylama durumu (⭐ / 🤔 / ✖).
-- 🚶 **461 Yürünebilir Gezi Kümesi:** Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki tarihi ve kültürel yoğunluk bölgelerini tek dokunuşla listeleme.
+- 🚶 **401 Yürünebilir Gezi Kümesi:** Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki tarihi ve kültürel yoğunluk bölgelerini tek dokunuşla listeleme.
 - 🗓️ **Günlük Rota Planlayıcı & Dışa Aktarım:** Seçili yerleri gün sayısına ve günlük gezi süresine göre en yakın komşu rotasına bölme; **KML**, **CSV** ve metin olarak dışa aktarma.
 - 👥 **Sunucusuz Arkadaş Paylaşımı:** Beğenileri URL hash (`#k=...`) üzerinden kodlayarak arkadaşlarla birleştirme ve ortak liste planlama.
-- 📚 **908 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, arama motoru dostu (`sitemap.xml`), `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
+- 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, arama motoru dostu (`sitemap.xml`), `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
 - 📱 **Mobil Odaklı & Çevrimdışı PWA:** Service Worker önbelleği (`sw.js`) ve ayrıştırılmış veri yüklemesiyle hızlı açılış.
 
 ## 📊 Veri Kapsamı
 
 | Kapsam | Adet |
 |---|---:|
-| Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **8.514** |
+| Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **6.477** |
 | Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **18.274** |
-| Google puanlı görünen yer | **5.245 (%61,6)** |
+| Google puanlı görünen yer | **5.245 (%81,0)** |
 | Müzekartlı yerler (puanlı / toplam) | **395 / 414** |
-| Statik HTML rehberleri (`81 il + 826 ilçe + 1 dizin`) | **908** |
-| Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **461** |
+| Statik HTML rehberleri (`81 il + 769 ilçe + 1 dizin`) | **851** |
+| Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **401** |
 
 ## 📁 Proje Yapısı
 
@@ -42,20 +42,20 @@ gezi-planlayici/
 ├── sw.js                  # PWA Service Worker (Stale-While-Revalidate + çevrimdışı destek)
 ├── manifest.webmanifest   # PWA uygulama manifestosu
 ├── data/
-│   ├── yerler.json        # Varsayılan görünen 8.514 yer
-│   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 9.760 kayıt
-│   └── kumeler.json       # 461 yürünebilir küme
+│   ├── yerler.json        # Varsayılan görünen 6.477 yer
+│   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 11.797 kayıt
+│   └── kumeler.json       # 401 yürünebilir küme
 ├── rehberler/
-│   ├── index.html         # 81 il & 826 ilçe dizin sayfası
+│   ├── index.html         # 81 il & 769 ilçe dizin sayfası
 │   ├── <Il>.html          # 81 il rehber sayfası
-│   ├── <Il>-<Ilce>.html   # 826 ilçe rehber sayfası
+│   ├── <Il>-<Ilce>.html   # 769 ilçe rehber sayfası
 │   ├── rehber.css         # Rehber sayfaları koyu/açık tema stili
 │   └── rehber.js          # Rehber filtreleme, Bayesçi sıralama ve Leaflet harita mantığı
 ├── vendor/                # Leaflet ve MarkerCluster yerel kütüphaneleri
 ├── build_data.py          # Ham kaynakları birleştiren, temizleyen ve tekilleştiren veri derleyici
 ├── kume.py                # Yürünebilir gezi kümelerini hesaplayan modül
-├── rehber_uret.py         # 908 il/ilçe rehberi, sitemap.xml ve robots.txt üreteci
-├── sitemap.xml            # 909 URL'li arama motoru site haritası
+├── rehber_uret.py         # 851 il/ilçe rehberi, sitemap.xml ve robots.txt üreteci
+├── sitemap.xml            # 852 URL'li arama motoru site haritası
 └── robots.txt
 ```
 
