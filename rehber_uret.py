@@ -164,6 +164,7 @@ def sayfa_html_uret(
 <meta name="color-scheme" content="light dark">
 <title>{html_esc(baslik)}</title>
 <meta name="description" content="{html_esc(aciklama)}">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="{html_esc(canon)}">
 <meta property="og:title" content="{html_esc(baslik)}">
 <meta property="og:description" content="{html_esc(aciklama)}">
@@ -261,6 +262,7 @@ def dizin_html_uret(il_ozetleri, toplam_yer, toplam_puanli, toplam_mzk, toplam_i
 <meta name="color-scheme" content="light dark">
 <title>Türkiye Gezi Rehberleri · 81 İl ve {toplam_ilce} İlçe</title>
 <meta name="description" content="Türkiye'nin 81 ili ve {toplam_ilce} ilçesi için Google Haritalar puanlı ve Müzekart filtreli tarihi, arkeolojik ve doğal gezi rehberleri.">
+<meta name="robots" content="noindex, nofollow">
 <link rel="canonical" href="{CANLI_KOK}/rehberler/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -577,8 +579,8 @@ def main():
     for u in sitemap_urls:
         sm_satirlari.append(f"  <url><loc>{html_esc(u)}</loc><lastmod>{bugun_iso}</lastmod></url>")
     sm_satirlari.append("</urlset>\n")
-    atomik_yaz(SITEMAP_YOL, "\n".join(sm_satirlari))
-    atomik_yaz(ROBOTS_YOL, f"User-agent: *\nAllow: /\n\nSitemap: {CANLI_KOK}/sitemap.xml\n")
+    # sitemap kapalı (siteyi arama motorlarından gizli tutuyoruz)
+    atomik_yaz(ROBOTS_YOL, "User-agent: *\nAllow: /\n")
 
     for fn in os.listdir(CIKTI_KLASOR):
         if fn.endswith(".html") and fn != "index.html" and fn not in olusturulan_dosyalar:
