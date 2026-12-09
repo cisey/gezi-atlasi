@@ -215,7 +215,7 @@ CIFT_KAYIT_IDLER = {
     "osm-way-1340311843", "61", "2859", "187", "3192", "144", "4843", "71",
     "60", "3063", "osm-node-14133293511", "235", "osm-way-870506937", "6128",
     "4837", "227", "4684", "3824", "4614", "osm-way-1238848505", "osm-way-540407678",
-    "5096", "3882",
+    "5096", "3882", "4567", "4732", "7905",
 }
 TEKIL_OLMAYAN_IDLER = {
     "909", "3045", "32639", "41521", "41624", "996", "3281", "3282", "3284", "41582", "41608", "2924", "10767",
@@ -234,8 +234,19 @@ AD_DUZELTME = {
     "896": "Savaşan Köyü Batık Minare", "4623": "Şanlıurfa Mutfak Müzesi",
     "1411": "Athena Tapınağı", "7622": "Ihlara Vadisi", "1329": "Karatepe-Aslantaş Açık Hava Müzesi",
     "10914": "Silivrikapı Hipojesi",
+    "4047": "Şanlıurfa Arkeoloji Müzesi",
+    "4330": "Erzurum Müzesi",
+    "4804": "Efes Antik Kenti",
+    "4840": "Alabanda Örenyeri",
+    "7875": "Hierapolis Antik Kenti",
 }
 OZEL_DUZELTME = {
+    "4060": {"lat": 40.3472633, "lon": 27.9534779},
+    "4330": {"lat": 39.90335, "lon": 41.27744},
+    "4804": {"tur": "Antik Kent / Ören Yeri", "lat": 37.9409263, "lon": 27.3414579},
+    "4840": {"lat": 37.5919083, "lon": 27.9849756},
+    # UNESCO, Hierapolis-Pamukkale Dünya Mirası alanı.
+    "7875": {"tur": "Antik Kent / Ören Yeri", "lat": 37.92389, "lon": 29.12333, "muzekart": "evet"},
     # MEB Okul Dışı Öğrenme Ortamları, Myra Örenyeri ziyaretçi konumu.
     "4848": {"lat": 36.25868290, "lon": 29.98523561},
     "7574": {"tur": "Antik Kent / Ören Yeri", "ziyaret_suresi": "1-2 saat", "ziyaret_dk": 90},
@@ -386,6 +397,14 @@ def _gmaps_koord(gp_kay):
 
 
 GOOGLE_DOGRULANMIS = {
+    # Kompleksin veya örenyerinin kartını ana ziyaret noktasına bağla.
+    "90": "ChIJYw5gNEJsvhQRcRzUhvXx1Cs",  # Bodrum Kalesi ve Sualtı Arkeoloji Müzesi
+    "4047": "ChIJ-bxaI6VxNBUR2AVvlSGSKcA",  # Şanlıurfa Arkeoloji Müzesi
+    "4060": "ChIJw3on-WvTtRQRlWd87bfxSzY",  # Bandırma Arkeoloji Müzesi
+    "4330": "ChIJu_ykIVVfbkARZdo1Ak9Vd2U",  # Erzurum Müzesi
+    "4804": "ChIJRwSz8EitvhQR-LYkCYrx-9A",  # Efes Antik Kenti
+    "4840": "ChIJ0e5pOqYnvxQRff_SZ0QlocQ",  # Alabanda Örenyeri
+    "7875": "ChIJ9w9lP8QRxxQRCKJKEFgDyiY",  # Hierapolis Antik Kenti
     # Adres ve kapsamı Google kartında doğrulanan Müzekart noktaları.
     "412": "ChIJz4Po2onPuBQRzMTPW-kHn5g",  # Nysa
     "452": "ChIJUyT7mrqMuxQR4XBIFVyGnqo",  # Teos
@@ -410,6 +429,10 @@ GOOGLE_DOGRULANMIS_CID = {
     "367": ("6045954504703700348", "St. Jean Kilisesi"),
     "7913": ("11486359621596647204", "Tarihi Roma Hamamı"),
     "ek-urfa-eyup-makami": ("11810423486393592733", "Hz. Eyyub (A.S.) Sabır Makamı"),
+}
+GOOGLE_YANLIS_ESLESMELER = {
+    # Örenyerinin ikinci Google kartı Varius Hamamı'nı temsil etmiyor.
+    "7898": "ChIJzZejNgStvhQRj9kpexms7O8",
 }
 GOOGLE_PUAN_ALANLARI = ("google_puan", "google_oy", "google_skor", "google_place_id", "google_cid")
 
@@ -452,6 +475,10 @@ def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
         if not puan or puan.get("durum") != "ok":
             continue
         pid, cid, kimlik = google_kimlik(puan)
+        if GOOGLE_YANLIS_ESLESMELER.get(yid) == pid:
+            del puanlar[yid]
+            incelenen.add(yid)
+            continue
         if (onayli and pid != onayli) or (cid_kaydi and cid != cid_kaydi[0]):
             del puanlar[yid]
             continue
