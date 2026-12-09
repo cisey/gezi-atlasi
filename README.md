@@ -79,6 +79,18 @@ python build_data.py
 python rehber_uret.py
 ```
 
+## Google Haritalar kart kimliği
+
+Depo kökünden aşağıdaki komutla kuyruk büyüklüğünü ve seçilen sorgu sınırını görebilirsin. Bu komut ağ isteği göndermez.
+
+```powershell
+python google_places_eslestir.py --il Ankara --limit 20
+```
+
+İlk canlı deneme için Google Cloud projesinde Places API (New) etkin olmalı. API anahtarını `GOOGLE_PLACES_API_KEY` ortam değişkenine tanımladıktan sonra `--calistir` ekle. Her yer için en fazla bir Text Search Pro sorgusu yapılır. Komut kota veya erişim hatasında durur ve işlenen yerleri kaydeder. `--yer-id` ile tek bir yeri seçebilir, `--tekrar-incele` ile daha önce onaylanmayanları yeniden deneyebilirsin.
+
+`../veri/google_yer_kimlikleri.json` dosyasında Place ID'ler ve yerel eşleşme durumları saklanır. Derleyici onaylanmış kimlikleri Google Haritalar bağlantılarında kullanır. Birden fazla uygun kart veya aynı kimliği isteyen birden fazla yer varsa sonuç incelemeye kalır. Bu akış Google puanı ve yorum sayısı toplamaz. Bunları göstermek için Place Details ve Google atfıyla çalışan ayrı bir ziyaretçi görünümü gerekir.
+
 ## 🙏 Veri Kaynakları
 
 - OpenStreetMap, Wikidata ve Türkçe Vikipedi

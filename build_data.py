@@ -8,7 +8,7 @@ Girdi : ../gezi_veri_turkiye.json   (gezi_veri_hazirla.py üretir)
 Çift tıkla çalıştırabilirsin. Başka bir girdi dosyası vermek istersen:
     python build_data.py yol/dosya.json
 """
-import json, math, os, re, sys, urllib.parse as up
+import hashlib, json, math, os, re, sys, urllib.parse as up
 from collections import Counter
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
@@ -241,6 +241,8 @@ AD_DUZELTME = {
     "7875": "Hierapolis Antik Kenti",
 }
 OZEL_DUZELTME = {
+    # Kültür Portalı, lokomotif sergisinin Behiçbey adresini listeliyor.
+    "4148": {"district": "Yenimahalle", "lat": 39.9424637, "lon": 32.7727586},
     "4060": {"lat": 40.3472633, "lon": 27.9534779},
     "4330": {"lat": 39.90335, "lon": 41.27744},
     "4804": {"tur": "Antik Kent / Ören Yeri", "lat": 37.9409263, "lon": 27.3414579},
@@ -435,6 +437,39 @@ GOOGLE_YANLIS_ESLESMELER = {
     "7898": "ChIJzZejNgStvhQRj9kpexms7O8",
 }
 GOOGLE_PUAN_ALANLARI = ("google_puan", "google_oy", "google_skor", "google_place_id", "google_cid")
+GOOGLE_PLACE_ID_RE = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def google_yer_imzasi(yer):
+    alanlar = ("id", "name", "city", "district", "lat", "lon", "tur")
+    degerler = json.dumps([yer.get(alan) for alan in alanlar], ensure_ascii=False)
+    return hashlib.sha256(degerler.encode("utf-8")).hexdigest()
+
+
+def places_kimliklerini_isle(yerler, kayitlar):
+    """Aynı güncel kayıt için onaylanan kimliği, eski puanı taşımadan ekler."""
+    mevcut_sahipler = {
+        yer["google_place_id"] for yer in yerler if yer.get("google_place_id")
+    }
+    adaylar = []
+    for yer in yerler:
+        kayit = kayitlar.get(str(yer["id"]), {})
+        pid = kayit.get("place_id") or ""
+        if (kayit.get("durum") == "dogrulandi" and GOOGLE_PLACE_ID_RE.fullmatch(pid)
+                and kayit.get("imza") == google_yer_imzasi(yer)
+                and not (yer.get("google_place_id") or yer.get("google_cid"))):
+            adaylar.append((yer, pid))
+
+    sayac = Counter(pid for _, pid in adaylar)
+    eklenen = 0
+    for yer, pid in adaylar:
+        if sayac[pid] != 1 or pid in mevcut_sahipler:
+            continue
+        for alan in ("google_puan", "google_oy", "google_skor"):
+            yer.pop(alan, None)
+        yer["google_place_id"] = pid
+        eklenen += 1
+    return eklenen
 
 
 def google_kimlik(kayit):
@@ -456,11 +491,42 @@ def google_kimlik(kayit):
     return pid, cid, pid or cid
 
 
+def _google_kimlik_gruplari(kayitlar):
+    """Aynı kartta gözlenen Place ID ile CID'yi aynı gruba bağlar."""
+    ebeveyn = {}
+
+    def kok(kimlik):
+        ebeveyn.setdefault(kimlik, kimlik)
+        while ebeveyn[kimlik] != kimlik:
+            kimlik = ebeveyn[kimlik]
+        return kimlik
+
+    satirlar = []
+    for yer, puan, pid, cid in kayitlar:
+        kimlikler = [k for k in (("pid", pid), ("cid", cid)) if k[1]]
+        if not kimlikler:
+            continue
+        ilk = kimlikler[0]
+        ilk_kok = kok(ilk)
+        if len(kimlikler) == 2:
+            ebeveyn[kok(kimlikler[1])] = ilk_kok
+        satirlar.append((ilk, yer, puan, pid))
+
+    gruplar = {}
+    for kimlik in ebeveyn:
+        gruplar.setdefault(kok(kimlik), ([], []))[0].append(kimlik)
+    for kimlik, yer, puan, pid in satirlar:
+        gruplar[kok(kimlik)][1].append((yer, puan, pid))
+    return gruplar.values()
+
+
 def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
     """Aynı Google kartının puanını yalnızca doğrulanabilen mekâna bağla."""
-    gruplar = {}
+    kimlik_kayitlari = []
     incelenen = set()
+    cakisan_onaylilar = set()
     onayli_cid_idleri = {cid: yid for yid, (cid, _) in GOOGLE_DOGRULANMIS_CID.items()}
+    onayli_pid_idleri = {pid: yid for yid, pid in GOOGLE_DOGRULANMIS.items()}
     for yer in yerler:
         yid = yer["id"]
         onayli = GOOGLE_DOGRULANMIS.get(yid)
@@ -474,7 +540,7 @@ def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
         puan = puanlar.get(yid)
         if not puan or puan.get("durum") != "ok":
             continue
-        pid, cid, kimlik = google_kimlik(puan)
+        pid, cid, _ = google_kimlik(puan)
         if GOOGLE_YANLIS_ESLESMELER.get(yid) == pid:
             del puanlar[yid]
             incelenen.add(yid)
@@ -482,27 +548,29 @@ def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
         if (onayli and pid != onayli) or (cid_kaydi and cid != cid_kaydi[0]):
             del puanlar[yid]
             continue
-        if cid in onayli_cid_idleri:
-            kimlik = cid
-        if kimlik:
-            gruplar.setdefault(kimlik, []).append((yer, puan, pid))
+        if pid or cid:
+            kimlik_kayitlari.append((yer, puan, pid, cid))
 
-    for pid, grup in gruplar.items():
-        onayli_id = onayli_cid_idleri.get(pid) or next(
-            (yid for yid, deger in GOOGLE_DOGRULANMIS.items() if deger == pid), None
-        )
+    for kimlikler, grup in _google_kimlik_gruplari(kimlik_kayitlari):
+        onaylilar = {
+            yid for tur, deger in kimlikler
+            if (yid := (onayli_pid_idleri if tur == "pid" else onayli_cid_idleri).get(deger))
+        }
+        onayli_id = next(iter(onaylilar)) if len(onaylilar) == 1 else None
+        if len(onaylilar) > 1:
+            cakisan_onaylilar.update(onaylilar)
         if onayli_id is not None:
             secenekler = [puan for _, puan, _ in grup if puan.get("puan") and puan.get("oy")]
             if secenekler:
                 puanlar[onayli_id] = max(secenekler, key=lambda p: (p.get("tarih") or "", p["oy"]))
-        elif len(grup) == 1:
+        elif not onaylilar and len(grup) == 1:
             yer, puan, place_id = grup[0]
             lat, lon = _gmaps_koord(puan)
             if lat is None or _dist_km(yer, {"lat": lat, "lon": lon}) <= 2:
                 if place_id and yer["id"] not in GOOGLE_DOGRULANMIS:
                     yer["google_place_id"] = place_id
                 continue
-        else:
+        elif not onaylilar:
             ayni_ad = [
                 yer for yer, puan, _ in grup if puan.get("kaynak_ad")
                 and norm_cift_ad(yer["name"])[1] == norm_cift_ad(puan["kaynak_ad"])[1]
@@ -520,17 +588,25 @@ def google_eslesmelerini_denetle(yerler, puanlar, adaylar):
                 puanlar.pop(yid, None)
                 incelenen.add(yid)
 
+    for yer in yerler:
+        if yer["id"] in cakisan_onaylilar:
+            yer.pop("google_place_id", None)
+            yer.pop("google_cid", None)
+
     for yid, pid in GOOGLE_DOGRULANMIS.items():
+        if yid in cakisan_onaylilar:
+            continue
         if yid not in puanlar or puanlar[yid].get("durum") != "ok":
             aday = next((a for a in adaylar.get(yid, {}).get("adaylar", [])
                          if google_kimlik(a)[0] == pid and a.get("puan") and a.get("oy")), None)
             if aday:
                 puanlar[yid] = {**aday, "durum": "ok"}
-    for yid, (_, ad) in GOOGLE_DOGRULANMIS_CID.items():
-        if puanlar.get(yid, {}).get("durum") == "ok":
+    for yid, (cid, ad) in GOOGLE_DOGRULANMIS_CID.items():
+        if yid in cakisan_onaylilar or puanlar.get(yid, {}).get("durum") == "ok":
             continue
         aday = next((a for a in adaylar.get(yid, {}).get("adaylar", [])
-                     if fold(a.get("ad")) == fold(ad) and not a.get("ticari")
+                     if google_kimlik(a)[1] == cid
+                     and fold(a.get("ad")) == fold(ad) and not a.get("ticari")
                      and a.get("puan") and a.get("oy")), None)
         if aday:
             puanlar[yid] = {**aday, "durum": "ok"}
@@ -926,6 +1002,12 @@ def main():
         with open(aday_yol, encoding="utf-8") as f:
             adaylar = json.load(f)
     incelenen_google, gp_n = google_puanlarini_isle(cikti, gp_veri, adaylar)
+    kimlik_yolu = os.path.join(kok_dizin, "veri", "google_yer_kimlikleri.json")
+    if os.path.isfile(kimlik_yolu):
+        with open(kimlik_yolu, encoding="utf-8") as f:
+            kimlikler = places_kimliklerini_isle(cikti, json.load(f))
+        print("Places API kimliği eklenen kayıt:", kimlikler)
+        gp_n = sum(1 for yer in cikti if yer.get("google_puan"))
     print("Google puanı eklenen kayıt:", gp_n)
 
     # Google puanı, Vikipedi, Wikimedia fotoğrafı ve Müzekart'ı olmayan boş kayıtları varsayılan düşük öneme al
@@ -934,6 +1016,7 @@ def main():
         if k["gizli"] != "evet" and k["onem"] != "dusuk":
             if (not k.get("google_puan") and not k.get("wikipedia_tr")
                     and not k.get("image_url") and k.get("muzekart") != "evet"
+                    and not k.get("google_place_id")
                     and k.get("kaynak") != "ek_yer" and k["id"] not in incelenen_google):
                 k["onem"] = "dusuk"
                 bos_puansiz_n += 1
