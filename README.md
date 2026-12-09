@@ -13,12 +13,12 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 
 - 🗺️ **Etkileşimli Kümelenmiş Harita:** Leaflet + MarkerCluster + OpenStreetMap altyapısı ile kategori renkli işaretçiler ve yakınlaşmaya göre otomatik kümeleme.
 - ☰ **Sol Rehber Menüsü:** Ana sayfanın solundan açılan menü ile 81 il ve 769 ilçe rehberine anlık arama, bağlamsal kısayol ve hızlı araçlarla tek tıkla erişim.
-- ⭐ **Google Puanı & Güvenilir Skor Sıralaması:** Google Haritalar puanı, yorum sayısı ve Bayesçi güvenilir skor ile yüksek oylu önemli durakları öne çıkarma.
+- ⭐ **Google Haritalar puanı ve yorum sayısı** ile yerleri en yüksek puana veya en çok yoruma göre sıralama.
 - 🎛️ **Kapsamlı Süzgeçler:** İl/ilçe, kategori, alt tür, ziyaret süresi, dönem, minimum puan/yorum sayısı, **🎫 Müzekart**, **📍 Yakınımda** mesafe süzgeci ve oylama durumu (⭐ / 🤔 / ✖).
 - 🚶 **402 Yürünebilir Gezi Kümesi:** Birbirine yaklaşık 10 dakikalık yürüme mesafesindeki tarihi ve kültürel yoğunluk bölgelerini tek dokunuşla listeleme.
 - 🗓️ **Günlük Rota Planlayıcı & Dışa Aktarım:** Seçili yerleri gün sayısına ve günlük gezi süresine göre en yakın komşu rotasına bölme; **KML**, **CSV** ve metin olarak dışa aktarma.
 - 👥 **Sunucusuz Arkadaş Paylaşımı:** Beğenileri URL hash (`#k=...`) üzerinden kodlayarak arkadaşlarla birleştirme ve ortak liste planlama.
-- 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, arama motoru dostu (`sitemap.xml`), `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
+- 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
 - 📱 **Mobil Odaklı & Çevrimdışı PWA:** Service Worker önbelleği (`sw.js`) ve ayrıştırılmış veri yüklemesiyle hızlı açılış.
 
 ## 📊 Veri Kapsamı
@@ -26,10 +26,10 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 | Kapsam | Adet |
 |---|---:|
 | Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **6.475** |
-| Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **18.275** |
-| Google puanlı görünen yer | **4.876 (%75,3)** |
-| Doğrudan Google mekân kartı olan görünen yer | **1.614** |
-| Müzekartlı yerler (puanlı / toplam) | **379 / 414** |
+| Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **13.456** |
+| Google puanlı görünen yer | **4.867 (%75,2)** |
+| Doğrudan Google mekân kartı olan görünen yer | **1.623** |
+| Müzekartlı yerler (puanlı / toplam) | **377 / 414** |
 | Statik HTML rehberleri (`81 il + 769 ilçe + 1 dizin`) | **851** |
 | Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **402** |
 
@@ -46,19 +46,19 @@ gezi-planlayici/
 ├── manifest.webmanifest   # PWA uygulama manifestosu
 ├── data/
 │   ├── yerler.json        # Varsayılan görünen 6.475 yer
-│   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 11.800 kayıt
+│   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 6.981 kayıt
 │   └── kumeler.json       # 402 yürünebilir küme
 ├── rehberler/
 │   ├── index.html         # 81 il & 769 ilçe dizin sayfası
 │   ├── <Il>.html          # 81 il rehber sayfası
 │   ├── <Il>-<Ilce>.html   # 769 ilçe rehber sayfası
 │   ├── rehber.css         # Rehber sayfaları koyu/açık tema stili
-│   └── rehber.js          # Rehber filtreleme, Bayesçi sıralama ve Leaflet harita mantığı
+│   └── rehber.js          # Rehber filtreleme, sıralama ve Leaflet harita mantığı
 ├── vendor/                # Leaflet ve MarkerCluster yerel kütüphaneleri
+├── site_haric_yerler.json # Siteye dahil edilmeyen 4.819 kaydın kimliği
 ├── build_data.py          # Ham kaynakları birleştiren, temizleyen ve tekilleştiren veri derleyici
 ├── kume.py                # Yürünebilir gezi kümelerini hesaplayan modül
-├── rehber_uret.py         # 851 il/ilçe rehberi, sitemap.xml ve robots.txt üreteci
-├── sitemap.xml            # 852 URL'li arama motoru site haritası
+├── rehber_uret.py         # Statik il ve ilçe rehberlerinin üreteci
 └── robots.txt
 ```
 
