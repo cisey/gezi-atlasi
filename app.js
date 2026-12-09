@@ -396,18 +396,6 @@
           a.name.localeCompare(b.name, "tr")
         );
       });
-    } else if (sortMode === "skor") {
-      filtered.sort((a, b) => {
-        const ha = a.google_skor ? 1 : 0;
-        const hb = b.google_skor ? 1 : 0;
-        if (ha !== hb) return hb - ha;
-        return (
-          (b.google_skor || 0) - (a.google_skor || 0) ||
-          (b.google_oy || 0) - (a.google_oy || 0) ||
-          b._w - a._w ||
-          a.name.localeCompare(b.name, "tr")
-        );
-      });
     } else if (state.nearby.active && state.nearby.lat !== null) {
       filtered.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
     } else {

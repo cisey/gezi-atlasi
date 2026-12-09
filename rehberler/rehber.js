@@ -117,7 +117,7 @@
       () => {
         alert("Konum izni alınamadı.");
         if (sirala.value === "yakin") {
-          sirala.value = "skor";
+          sirala.value = "onerilen";
           draw();
         }
       },
@@ -156,23 +156,6 @@
   }
 
   // Grup bazlı dinamik Bayesçi W değeri
-  const WK = {};
-  function yenileWK() {
-    for (const k in WK) delete WK[k];
-    const secIlce = ic && ic.style.display !== "none" ? ic.value : "";
-    for (const x of I) {
-      if (secIlce && x.d !== secIlce) continue;
-      const g = x.g || "Diğer";
-      if ((x.y || 0) > (WK[g] || 0)) WK[g] = x.y || 0;
-    }
-  }
-
-  function sk(x) {
-    if (!x.p || !x.y) return -1 + (x.wt || 0) * 0.01;
-    const W = Math.max(50, Math.round((WK[x.g || "Diğer"] || 0) * 0.05));
-    return (x.y / (x.y + W)) * x.p + (W / (x.y + W)) * 4.0;
-  }
-
   function ok(x) {
     const txt = tl(q.value.trim());
     const p0 = parseFloat(String(mp.value || "").replace(",", ".")) || 0;
@@ -211,7 +194,7 @@
       if (!konum) return 0;
       return (uzak(a) ?? 1e9) - (uzak(b) ?? 1e9);
     }
-    return sk(b) - sk(a) || (b.y || 0) - (a.y || 0) || a.n.localeCompare(b.n, "tr");
+    return a.n.localeCompare(b.n, "tr");
   }
 
   function satir(x) {
@@ -358,7 +341,7 @@
       if (ic && ic.value) p.set("ic", ic.value);
       if (donem && donem.value) p.set("dn", donem.value);
       if (mzk && mzk.checked) p.set("mz", "1");
-      if (sirala.value !== "skor" && sirala.value !== "yakin") p.set("s", sirala.value);
+      if (sirala.value !== "onerilen" && sirala.value !== "yakin") p.set("s", sirala.value);
       if (ana && ana !== HARITA) {
         p.set("a", ana);
         if (alt) p.set("t", alt);
@@ -380,7 +363,7 @@
       if (donem && p.get("dn") && [...donem.options].some((o) => o.value === p.get("dn"))) donem.value = p.get("dn");
       if (mzk && p.get("mz") === "1") mzk.checked = true;
       const s0 = p.get("s");
-      if (s0 && ["puan", "yorum", "onerilen", "skor"].includes(s0)) sirala.value = s0;
+      if (s0 && ["puan", "yorum", "onerilen"].includes(s0)) sirala.value = s0;
       const a0 = p.get("a");
       if (a0 && GRUP_SIRA.includes(a0)) {
         ana = a0;
@@ -392,7 +375,6 @@
   }
 
   function draw() {
-    yenileWK();
     const imza = [q.value, mp.value, my.value, ic ? ic.value : "", donem ? donem.value : "", mzk && mzk.checked ? 1 : 0, sirala.value, ana, alt].join("|");
     if (imza !== sonImza) {
       ekstra = {};
@@ -404,7 +386,7 @@
     yerSayisi.textContent = f.length;
 
     const arama = q.value.trim() !== "" || Boolean(mp.value) || Boolean(my.value) || Boolean(donem && donem.value) || Boolean(mzk && mzk.checked);
-    const grupluGorunum = ana === "" && !arama && sirala.value === "skor";
+    const grupluGorunum = ana === "" && !arama && sirala.value === "onerilen";
 
     // Kategori sekmeleri
     const gCounts = {};
@@ -581,7 +563,7 @@
     if (ic) ic.value = "";
     if (donem) donem.value = "";
     if (mzk) mzk.checked = false;
-    sirala.value = "skor";
+    sirala.value = "onerilen";
     ana = "";
     alt = "";
     nesecBox.style.display = "none";

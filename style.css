@@ -618,6 +618,11 @@ html, body {
   flex-shrink: 0;
 }
 
+.app-footer a {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
 /* Genel Düğmeler & Girdiler */
 .btn {
   min-height: 44px;
