@@ -117,7 +117,7 @@
       () => {
         alert("Konum izni alınamadı.");
         if (sirala.value === "yakin") {
-          sirala.value = "onerilen";
+          sirala.value = "puan";
           draw();
         }
       },
@@ -184,11 +184,6 @@
       const hb = b.y ? 1 : 0;
       if (ha !== hb) return hb - ha;
       return (b.y || 0) - (a.y || 0) || (b.p || 0) - (a.p || 0) || (b.wt || 0) - (a.wt || 0) || a.n.localeCompare(b.n, "tr");
-    }
-    if (s === "onerilen") {
-      const oa = (a.wt || 0) + (a.sc ? a.sc - 3.8 : 0);
-      const ob = (b.wt || 0) + (b.sc ? b.sc - 3.8 : 0);
-      return ob - oa || a.n.localeCompare(b.n, "tr");
     }
     if (s === "yakin") {
       if (!konum) return 0;
@@ -341,7 +336,7 @@
       if (ic && ic.value) p.set("ic", ic.value);
       if (donem && donem.value) p.set("dn", donem.value);
       if (mzk && mzk.checked) p.set("mz", "1");
-      if (sirala.value !== "onerilen" && sirala.value !== "yakin") p.set("s", sirala.value);
+      if (sirala.value !== "puan" && sirala.value !== "yakin") p.set("s", sirala.value);
       if (ana && ana !== HARITA) {
         p.set("a", ana);
         if (alt) p.set("t", alt);
@@ -363,7 +358,7 @@
       if (donem && p.get("dn") && [...donem.options].some((o) => o.value === p.get("dn"))) donem.value = p.get("dn");
       if (mzk && p.get("mz") === "1") mzk.checked = true;
       const s0 = p.get("s");
-      if (s0 && ["puan", "yorum", "onerilen"].includes(s0)) sirala.value = s0;
+      if (s0 && ["puan", "yorum"].includes(s0)) sirala.value = s0;
       const a0 = p.get("a");
       if (a0 && GRUP_SIRA.includes(a0)) {
         ana = a0;
@@ -386,7 +381,7 @@
     yerSayisi.textContent = f.length;
 
     const arama = q.value.trim() !== "" || Boolean(mp.value) || Boolean(my.value) || Boolean(donem && donem.value) || Boolean(mzk && mzk.checked);
-    const grupluGorunum = ana === "" && !arama && sirala.value === "onerilen";
+    const grupluGorunum = ana === "" && !arama && sirala.value === "puan";
 
     // Kategori sekmeleri
     const gCounts = {};
@@ -563,7 +558,7 @@
     if (ic) ic.value = "";
     if (donem) donem.value = "";
     if (mzk) mzk.checked = false;
-    sirala.value = "onerilen";
+    sirala.value = "puan";
     ana = "";
     alt = "";
     nesecBox.style.display = "none";

@@ -205,7 +205,6 @@ def sayfa_html_uret(
         <div class="frow">
           <select id="ic" aria-label="İlçe" style="display:none"></select>
           <select id="sirala" aria-label="Sıralama">
-            <option value="onerilen">✨ Önerilen (Müzekart + Puan)</option>
             <option value="puan">⭐ En Yüksek Puan</option>
             <option value="yorum">💬 En Çok Yorum</option>
             <option value="yakin">📍 Bana Yakın</option>

@@ -174,7 +174,7 @@
     friends: storageGet(STORAGE_KEYS.FRIENDS, []),
     filters: {
       search: "",
-      sort: "onerilen",
+      sort: "puan",
       status: "all",
       cities: new Set(),
       districts: new Set(),
@@ -396,14 +396,6 @@
           a.name.localeCompare(b.name, "tr")
         );
       });
-    } else if (state.nearby.active && state.nearby.lat !== null) {
-      filtered.sort((a, b) => (a._distKm ?? 99999) - (b._distKm ?? 99999));
-    } else {
-      filtered.sort((x, y) => {
-        const gx = x.google_skor ? (x.google_skor - 3.8) : 0;
-        const gy = y.google_skor ? (y.google_skor - 3.8) : 0;
-        return (y._w + gy) - (x._w + gx) || x.name.localeCompare(y.name, "tr");
-      });
     }
     state.filteredPlaces = filtered;
 
@@ -494,7 +486,7 @@
     document.getElementById("kumeBtn").classList.toggle("active", Boolean(state.kumeSet));
     const sortSel = document.getElementById("sortSelect");
     if (sortSel.value !== state.filters.sort) sortSel.value = state.filters.sort;
-    sortSel.classList.toggle("active", state.filters.sort !== "onerilen");
+    sortSel.classList.toggle("active", state.filters.sort !== "puan");
 
     document.querySelectorAll(".quick-strip [data-qgroup]").forEach((btn) => {
       btn.classList.toggle("active", state.filters.groups.has(btn.dataset.qgroup));
@@ -1905,7 +1897,7 @@ ${folders}
       state.filters.together = "";
       state.filters.minRating = 0;
       state.filters.minReviews = 0;
-      state.filters.sort = state.nearby.active ? "yakin" : "onerilen";
+      state.filters.sort = state.nearby.active ? "yakin" : "puan";
       state.filters.showUnimportantMounds = false;
       state.filters.showHidden = false;
       state.filters.onlyMuzekart = false;
@@ -1973,11 +1965,12 @@ ${folders}
     });
     document.getElementById("sortSelect").addEventListener("change", (e) => {
       const val = e.target.value;
-      state.filters.sort = val;
       if (val === "yakin" && !state.nearby.active) {
+        e.target.value = state.filters.sort;
         startNearby(false);
         return;
       }
+      state.filters.sort = val;
       applyFiltersAndRender();
     });
 
@@ -1991,7 +1984,7 @@ ${folders}
       state.nearby.active = false;
       state.nearby.lat = null;
       state.nearby.lon = null;
-      if (state.filters.sort === "yakin") state.filters.sort = "onerilen";
+      if (state.filters.sort === "yakin") state.filters.sort = "puan";
       radiusSelect.classList.add("hidden");
       clearNearbyBtn.classList.add("hidden");
       nearbyMsg.textContent = "";
@@ -2013,7 +2006,7 @@ ${folders}
           state.nearby.active = true;
           state.nearby.lat = pos.coords.latitude;
           state.nearby.lon = pos.coords.longitude;
-          if (!silent || state.filters.sort === "onerilen") {
+          if (!silent || state.filters.sort === "puan") {
             state.filters.sort = "yakin";
           }
           const istenen = parseInt(radiusSelect.value, 10) || 0;
