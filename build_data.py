@@ -1025,6 +1025,12 @@ def main():
     gorunen = [k for k in cikti if k["gizli"] != "evet" and k["onem"] != "dusuk"]
     diger = [k for k in cikti if k["gizli"] == "evet" or k["onem"] == "dusuk"]
 
+    with open(os.path.join(KLASOR, "site_haric_yerler.json"), encoding="utf-8") as f:
+        site_haric_idler = set(json.load(f))
+    cikti = [k for k in cikti if k['id'] not in site_haric_idler]
+    gorunen = [k for k in gorunen if k['id'] not in site_haric_idler]
+    diger = [k for k in diger if k['id'] not in site_haric_idler]
+
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     with open(CIKTI, "w", encoding="utf-8") as f:
         json.dump(gorunen, f, ensure_ascii=False, separators=(",", ":"))
