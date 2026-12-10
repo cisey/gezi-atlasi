@@ -6,8 +6,8 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 
 ## 🌐 Canlı Site
 
-- 👉 **Ana Uygulama & Planlayıcı:** [https://cisey.github.io/gezi-planlayici/](https://cisey.github.io/gezi-planlayici/)
-- 📚 **81 İl & 769 İlçe Rehberleri:** [https://cisey.github.io/gezi-planlayici/rehberler/](https://cisey.github.io/gezi-planlayici/rehberler/)
+- 👉 **Ana Uygulama & Planlayıcı:** [https://cisey.github.io/gezi-atlasi/](https://cisey.github.io/gezi-atlasi/)
+- 📚 **81 İl & 769 İlçe Rehberleri:** [https://cisey.github.io/gezi-atlasi/rehberler/](https://cisey.github.io/gezi-atlasi/rehberler/)
 
 ## ✨ Öne Çıkan Özellikler
 
@@ -21,7 +21,7 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 - 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
 - 📱 **Mobil Odaklı & Çevrimdışı PWA:** Service Worker önbelleği (`sw.js`) ve ayrıştırılmış veri yüklemesiyle hızlı açılış.
 
-- **Kültür Portalı** ile 3.534 resmî yer sayfasının aranabilir dizini. Haritada 2.326 yeni durak ve mevcut kayıtlarla 638 eşleşme bulunur. 535 eşleşme inceleme bekler, daha önce kaldırılan 35 kayıt dizinden açılabilir. [Kültür Portalı dizini](https://cisey.github.io/gezi-planlayici/kultur-portali.html)
+- **Kültür Portalı** ile 3.534 resmî yer sayfasının aranabilir dizini. Haritada 2.326 yeni durak ve mevcut kayıtlarla 638 eşleşme bulunur. 535 eşleşme inceleme bekler, daha önce kaldırılan 35 kayıt dizinden açılabilir. [Kültür Portalı dizini](https://cisey.github.io/gezi-atlasi/kultur-portali.html)
 
 ## 📊 Veri Kapsamı
 
