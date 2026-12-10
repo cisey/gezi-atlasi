@@ -1033,8 +1033,8 @@
         <a href="${gmapsOpen}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">${place.google_place_id || place.google_cid ? "🗺️ Google Haritalar" : "📍 Konumu aç"}</a>
         <a href="${gmapsDir}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">🧭 Yol tarifi</a>
         <button id="detailShowOnMapBtn" type="button" class="btn btn-outline btn-sm">📍 Haritada göster</button>
-        ${wikiBtn}
         ${(place.kultur_portali_url || []).map(url => `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Kültür Portalı’nda oku</a>`).join("")}
+        ${wikiBtn}
       </div>
       <p class="detail-note">Açılış saati ve giriş bilgisi için Google Haritalar'a bakabilirsiniz.</p>
     `;
