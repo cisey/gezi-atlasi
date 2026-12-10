@@ -21,7 +21,7 @@ YERLER_YOL = os.path.join(KOK, "data", "yerler.json")
 CIKTI_KLASOR = os.path.join(KOK, "rehberler")
 SITEMAP_YOL = os.path.join(KOK, "sitemap.xml")
 ROBOTS_YOL = os.path.join(KOK, "robots.txt")
-CANLI_KOK = "https://cisey.github.io/gezi-planlayici"
+CANLI_KOK = "https://cisey.github.io/gezi-atlasi"
 
 TR_MAP = str.maketrans("çğıöşüÇĞİÖŞÜâîûÂÎÛ", "cgiosuCGIOSUaiuAIU")
 
