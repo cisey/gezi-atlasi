@@ -1,6 +1,6 @@
 {
-  "name": "Türkiye Gezi Planlayıcı",
-  "short_name": "Gezi Planı",
+  "name": "Gezi Atlası",
+  "short_name": "Gezi Atlası",
   "description": "Türkiye'deki gezilecek yerleri süzün, yakınınızdakileri bulun, arkadaşlarınızla ortak seçim yapın ve rota planlayın.",
   "start_url": "./index.html",
   "display": "standalone",
