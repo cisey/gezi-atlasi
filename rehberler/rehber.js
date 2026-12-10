@@ -223,6 +223,7 @@
       </div>
       <div class="row-actions">
         ${wikiBtn}
+        ${(x.kp || []).map(url => `<a class="wiki-btn" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Kültür Portalı</a>`).join("")}
         <a class="map-btn" href="${esc(x.l)}" target="_blank" rel="noopener noreferrer">${/[?&](query_place_id|cid)=/.test(x.l) ? "🗺️ Harita" : "📍 Konumu aç"}</a>
       </div>
     </div>`;

@@ -1031,6 +1031,16 @@ def main():
     gorunen = [k for k in gorunen if k['id'] not in site_haric_idler]
     diger = [k for k in diger if k['id'] not in site_haric_idler]
 
+    portal_yolu = os.path.join(KLASOR, "data", "kultur_portali.json")
+    if os.path.isfile(portal_yolu):
+        from kultur_portali_birlestir import birlestir
+        with open(portal_yolu, encoding="utf-8") as f:
+            portal = json.load(f)
+        portal_rapor = birlestir(cikti, portal, ILLER)
+        gorunen = [k for k in cikti if k.get("gizli") != "evet" and k.get("onem") != "dusuk"]
+        diger = [k for k in cikti if k.get("gizli") == "evet" or k.get("onem") == "dusuk"]
+        print("Kültür Portalı:", {k: len(v) for k, v in portal_rapor.items()})
+
     os.makedirs(os.path.dirname(CIKTI), exist_ok=True)
     with open(CIKTI, "w", encoding="utf-8") as f:
         json.dump(gorunen, f, ensure_ascii=False, separators=(",", ":"))

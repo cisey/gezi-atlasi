@@ -85,6 +85,7 @@ def kompakta_cevir(y):
         "sc": y.get("google_skor") or 0,
         "mz": 1 if y.get("muzekart") == "evet" else 0,
         "dn": y.get("donem") or "",
+        "kp": y.get("kultur_portali_url") or [],
         "w": y.get("wikipedia_tr") or "",
         "img": y.get("image_url") or "",
         "la": round(float(y["lat"]), 5),
