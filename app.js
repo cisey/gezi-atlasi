@@ -205,6 +205,7 @@
 
   const LIST_PAGE_SIZE = 40;
   let map = null;
+  let pendingMapViewport = null;
   let clusterGroup = null;
   let userLocMarker = null;
   let kumeCircle = null;
@@ -442,7 +443,8 @@
     if (mapBtn) mapBtn.classList.toggle("active", state.mobileView === "map");
     if (state.mobileView === "map" && map) {
       setTimeout(() => {
-        map.invalidateSize();
+        if (state.mobileView !== "map") return;
+        refreshMapViewport();
         if (mapDirty) renderMapMarkers(false);
       }, 60);
     }
@@ -581,7 +583,7 @@
     applyFiltersAndRender();
     if (zoomToCity && city && map && state.filteredPlaces.length) {
       const pts = state.filteredPlaces.slice(0, 400).map((p) => [p.lat, p.lon]);
-      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 });
+      setMapViewport(() => map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 12 }));
     }
   }
 
@@ -591,7 +593,7 @@
     applyFiltersAndRender();
     if (dist && map && state.filteredPlaces.length) {
       const pts = state.filteredPlaces.slice(0, 200).map((p) => [p.lat, p.lon]);
-      map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 });
+      setMapViewport(() => map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 13 }));
     }
   }
 
@@ -774,7 +776,7 @@
     li.addEventListener("click", () => {
       openPlaceDetail(place.id);
       if (map) {
-        map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true });
+        setMapViewport(() => map.setView([place.lat, place.lon], Math.max(map.getZoom(), 12), { animate: true }));
       }
     });
     return li;
@@ -813,8 +815,24 @@
   }
 
   // ---------- Harita ----------
+  function setMapViewport(update) {
+    pendingMapViewport = update;
+    refreshMapViewport();
+  }
+
+  function refreshMapViewport() {
+    const container = map.getContainer();
+    // Leaflet needs the visible container dimensions to calculate the zoom.
+    if (!container.clientWidth || !container.clientHeight) return;
+    map.invalidateSize();
+    const update = pendingMapViewport;
+    pendingMapViewport = null;
+    if (update) update();
+  }
+
   function initMap() {
-    map = L.map("map", { zoomControl: true }).fitBounds([[35.8, 26.0], [42.1, 44.8]]);
+    map = L.map("map", { zoomControl: true }).setView([39, 35.4], 5);
+    setMapViewport(() => map.fitBounds([[35.8, 26.0], [42.1, 44.8]], { animate: false }));
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları',
@@ -1050,10 +1068,7 @@
       document.getElementById("detailModal").classList.add("hidden");
       setMobileView("map");
       if (map) {
-        setTimeout(() => {
-          map.invalidateSize();
-          map.setView([place.lat, place.lon], 15, { animate: true });
-        }, 80);
+        setMapViewport(() => map.setView([place.lat, place.lon], 15, { animate: true }));
       }
     });
 
@@ -1560,7 +1575,8 @@ ${folders}
     if (map) {
       if (kumeCircle) map.removeLayer(kumeCircle);
       kumeCircle = L.circle([c.lat, c.lon], { radius: c.r, color: "#e08a00", weight: 2, fillOpacity: 0.08 }).addTo(map);
-      map.fitBounds(kumeCircle.getBounds(), { padding: [30, 30], maxZoom: 17 });
+      const bounds = kumeCircle.getBounds();
+      setMapViewport(() => map.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 }));
     }
   }
 
@@ -1877,9 +1893,9 @@ ${folders}
     window.addEventListener("resize", () => {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        if (map && isMapVisible() && mapDirty) {
-          map.invalidateSize();
-          renderMapMarkers(false);
+        if (map && isMapVisible()) {
+          refreshMapViewport();
+          if (mapDirty) renderMapMarkers(false);
         }
       }, 150);
     });
@@ -2037,7 +2053,8 @@ ${folders}
               fillColor: "#14b8a6",
               fillOpacity: 0.9,
             }).addTo(map);
-            map.setView([state.nearby.lat, state.nearby.lon], secilen === 0 ? 8 : 10);
+            const center = [state.nearby.lat, state.nearby.lon];
+            setMapViewport(() => map.setView(center, secilen === 0 ? 8 : 10));
           }
           applyFiltersAndRender();
         },
