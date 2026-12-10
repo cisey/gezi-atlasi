@@ -1,4 +1,4 @@
-# 🗺️ Türkiye Gezi Rehberi & Planlayıcı
+# 🗺️ Gezi Atlası
 
 **Türkiye genelinde 81 il ve 769 ilçeyi kapsayan, etkileşimli harita tabanlı gezi rehberi, puanlı keşif aracı ve günlük rota planlayıcısı.**
 
