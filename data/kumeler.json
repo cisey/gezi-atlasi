@@ -4985,15 +4985,15 @@
     "ad": "Chiesa Sümbüllü Kilise çevresi",
     "city": "Aksaray",
     "district": "Güzelyurt",
-    "lat": 38.25417,
-    "lon": 34.30401,
-    "n": 7,
-    "skor": 13.5,
+    "lat": 38.25413,
+    "lon": 34.30408,
+    "n": 6,
+    "skor": 13.0,
     "mzk": 0,
     "ziyaret_dk": 150,
     "yuruyus_dk": 16,
     "gruplar": {
-      "Dini ve Mezar": 7
+      "Dini ve Mezar": 6
     },
     "ids": [
       "386",
@@ -5001,10 +5001,9 @@
       "385",
       "387",
       "361",
-      "kultur-6d89475558bccb86",
       "2342"
     ],
-    "r": 519
+    "r": 511
   },
   {
     "id": "k143",

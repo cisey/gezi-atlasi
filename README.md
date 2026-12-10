@@ -21,16 +21,16 @@ Tamamen statik olarak çalışır — sunucu, veritabanı veya harita API anahta
 - 📚 **851 Bağımsız İl & İlçe Rehberi:** Koyu/açık tema destekli, `En İyi` öneri kutulu, rastgele durak (`🎲 Nereye gitsem?`) ve harita sekmeli statik rehber sayfaları.
 - 📱 **Mobil Odaklı & Çevrimdışı PWA:** Service Worker önbelleği (`sw.js`) ve ayrıştırılmış veri yüklemesiyle hızlı açılış.
 
-- **Kültür Portalı** ile 3.534 resmî yer sayfasının aranabilir dizini. Haritada 2.326 yeni durak ve mevcut kayıtlarla 638 eşleşme bulunur. 535 eşleşme inceleme bekler, daha önce kaldırılan 35 kayıt dizinden açılabilir. [Kültür Portalı dizini](https://cisey.github.io/gezi-atlasi/kultur-portali.html)
+- **Kültür Portalı** ile 3.534 resmî yer sayfasının aranabilir dizini. Haritada 2.324 yeni durak ve mevcut kayıtlarla 640 eşleşme bulunur. 535 eşleşme inceleme bekler, daha önce kaldırılan 35 kayıt dizinden açılabilir. [Kültür Portalı dizini](https://cisey.github.io/gezi-atlasi/kultur-portali.html)
 
 ## 📊 Veri Kapsamı
 
 | Kapsam | Adet |
 |---|---:|
-| Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **8.801** |
-| Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **15.782** |
-| Google puanlı görünen yer | **4.867 (%55,3)** |
-| Doğrudan Google mekân kartı olan görünen yer | **1.623** |
+| Varsayılan görünen gezilecek yer ([yerler.json](data/yerler.json)) | **8.799** |
+| Toplam veri havuzu ([yerler_diger.json](data/yerler_diger.json) dahil) | **15.780** |
+| Google puanlı görünen yer | **4.866 (%55,3)** |
+| Doğrudan Google mekân kartı olan görünen yer | **1.622** |
 | Müzekartlı yerler (puanlı / toplam) | **377 / 414** |
 | Statik HTML rehberleri (`81 il + 769 ilçe + 1 dizin`) | **851** |
 | Yürünebilir gezi kümesi ([kumeler.json](data/kumeler.json)) | **471** |
@@ -47,7 +47,7 @@ gezi-planlayici/
 ├── sw.js                  # PWA Service Worker (Stale-While-Revalidate + çevrimdışı destek)
 ├── manifest.webmanifest   # PWA uygulama manifestosu
 ├── data/
-│   ├── yerler.json        # Varsayılan görünen 8.801 yer
+│   ├── yerler.json        # Varsayılan görünen 8.799 yer
 │   ├── yerler_diger.json  # Tembel yüklenen gizli / düşük önemli 6.981 kayıt
 │   └── kumeler.json       # 471 yürünebilir küme
 ├── rehberler/

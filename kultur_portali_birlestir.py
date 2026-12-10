@@ -22,7 +22,39 @@ def uzaklik(a, b):
     return 111.2 * math.hypot(a["lat"] - b["lat"], (a["lon"] - b["lon"]) * math.cos(lat))
 
 
+PORTAL_KONUM_DUZELTMELERI = {
+    "https://www.kulturportali.gov.tr/turkiye/karaman/gezilecekyer/gokceseki-orenyeri": (
+        "5126", "kultur-8a493da298378c24", "Gökçeseki Örenyeri (Philadelphia, Kilikya)",
+    ),
+    "https://www.kulturportali.gov.tr/turkiye/nevsehir/gezilecekyer/yilanli-aziz-onuphrius-kilise": (
+        "334", "kultur-6d89475558bccb86", "Yılanlı Kilise",
+    ),
+}
+
+
+def portal_konumlarini_duzelt(yerler, portal):
+    """El ile doğrulanan portal bağlantıları yerel koordinatları kullanır."""
+    ids = {yer["id"]: yer for yer in yerler}
+    kaldir = set()
+    for url, (yer_id, eski_id, ad) in PORTAL_KONUM_DUZELTMELERI.items():
+        if url not in portal or yer_id not in ids:
+            continue
+        yer = ids[yer_id]
+        yer["name"] = ad
+        baglantilar = yer.setdefault("kultur_portali_url", [])
+        if url not in baglantilar:
+            baglantilar.append(url)
+        portal[url].update(lat=yer["lat"], lon=yer["lon"])
+        if yer.get("google_place_id") == "ChIJp2VZzK1pKhURR17zCz7Win0":
+            for alan in ("google_place_id", "google_puan", "google_oy", "google_skor"):
+                yer.pop(alan, None)
+        kaldir.add(eski_id)
+    if kaldir:
+        yerler[:] = [yer for yer in yerler if yer["id"] not in kaldir]
+
+
 def birlestir(yerler, portal, iller, haric_yerler=()):
+    portal_konumlarini_duzelt(yerler, portal)
     iller = {anahtar(il): il for il in iller}
     illere_gore = {}
     for yer in yerler:
