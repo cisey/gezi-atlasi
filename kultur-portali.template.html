@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Kültür rotanı keşfet · Türkiye Gezi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap">
+<style>
+:root{color-scheme:light;--ink:#163b33;--muted:#62736b;--paper:#f7f6f0;--line:#dce2d9;--green:#1e5949}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px "DM Sans",system-ui,sans-serif}a{color:inherit}button,input,select{font:inherit}button,a,input,select{outline-offset:4px}button{cursor:pointer}button:disabled{cursor:default;opacity:.4}header{border-bottom:1px solid var(--line);background:#fffdf8}nav,main,.foot{max-width:1240px;margin:auto;padding:0 36px}nav{display:flex;align-items:center;justify-content:space-between;height:76px}.brand{font-size:18px;font-weight:700;text-decoration:none;letter-spacing:-.5px}.back{font-size:14px;text-decoration:none}.back:hover{text-decoration:underline}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:52px;align-items:center;padding:48px 0 44px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:1.6px;font-weight:700;text-transform:uppercase;margin:0 0 17px}h1{font:normal clamp(44px,5vw,72px)/1.03 "Instrument Serif",Georgia,serif;letter-spacing:-1.2px;margin:0 0 22px;max-width:580px}.intro{line-height:1.7;color:var(--muted);max-width:435px;margin:0}.hero-visual{height:290px;border-radius:8px;overflow:hidden;position:relative;background:#234f42}.hero-visual img{height:100%;width:100%;object-fit:cover}.hero-visual:after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,#092a23bb)}.hero-caption{position:absolute;bottom:20px;left:24px;color:white;z-index:1;font-size:14px;text-decoration:none}.hero-caption span{display:block;opacity:.8;font-size:11px;margin-top:5px}
+.filters{background:#fffdf9;border:1px solid var(--line);padding:20px;border-radius:10px;display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:14px;align-items:end;box-shadow:0 5px 20px #173e3205}.field label{display:block;font-size:12px;font-weight:600;margin-bottom:8px}input,select{width:100%;height:46px;border:1px solid var(--line);border-radius:5px;padding:0 12px;background:white;color:var(--ink)}input::placeholder{color:#88958c}.reset{height:46px;border:0;background:transparent;color:var(--muted);padding:0 10px}.reset:hover{color:var(--ink);text-decoration:underline}
+.quick{display:flex;gap:8px;flex-wrap:wrap;padding:18px 0 27px}.chip{border:1px solid var(--line);border-radius:30px;padding:8px 15px;background:transparent;color:var(--ink);font-size:13px}.chip:hover,.chip[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.results-bar{display:flex;align-items:baseline;justify-content:space-between;gap:15px;border-top:1px solid var(--line);padding:24px 0 20px}.results-bar h2{font-weight:500;font-size:18px;letter-spacing:-.4px;margin:0}.results-bar span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.card{background:#fffdf9;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column;min-width:0}.card-image{width:100%;aspect-ratio:1.9;object-fit:cover;display:block;background:#e8ede4}.card-content{padding:21px;display:flex;flex-direction:column;flex:1}.location{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;margin:0 0 13px}.location:before{content:"";height:6px;width:6px;background:#7f9d75;border-radius:50%;flex-shrink:0}.card h3{font-size:19px;line-height:1.35;letter-spacing:-.5px;margin:0 0 12px;font-weight:600}.type{font-size:12px;padding:5px 8px;border-radius:3px;background:#edf1e8;color:#4e6958;align-self:flex-start}.address{font-size:13px;line-height:1.6;color:var(--muted);margin:14px 0 20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:17px;margin-top:auto;border-top:1px solid #e9ece3}.actions a{font-size:13px;font-weight:600;text-decoration:none}.actions a:hover{text-decoration:underline}.actions a:last-child{color:var(--muted);font-weight:400}.empty{padding:55px 20px;text-align:center;border:1px solid var(--line);border-radius:8px}.empty h3{font-size:22px}.empty p{color:var(--muted)}[hidden]{display:none!important}
+.pagination{display:flex;justify-content:center;align-items:center;gap:22px;padding:35px 0 48px}.pagination button{border:1px solid var(--line);padding:11px 17px;background:#fffdf9;border-radius:5px;color:var(--ink)}.pagination span{color:var(--muted);font-size:13px}.foot{border-top:1px solid var(--line);padding-top:22px;padding-bottom:28px;display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:12px;line-height:1.6}.foot p{margin:0}.foot a{text-decoration:none}.foot a:hover{text-decoration:underline}
+@media(min-width:900px){.card:not(:has(img)) .card-content{min-height:245px}}
+@media(max-width:900px){.hero{gap:25px}.hero-visual{height:250px}.filters{grid-template-columns:1fr 1fr}.field:first-child{grid-column:1/-1}.reset{justify-self:start}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){nav,main,.foot{padding-left:20px;padding-right:20px}nav{height:65px}.brand{font-size:16px}.back{font-size:12px}.hero{grid-template-columns:1fr;padding:31px 0 25px;gap:25px}h1{font-size:48px;margin-bottom:16px}.hero-visual{height:195px}.intro{font-size:14px}.filters{padding:15px;gap:12px}.reset{grid-column:1/-1;justify-self:end;height:auto}.quick{gap:6px;padding-bottom:23px}.chip{padding:8px 12px}.results-bar{padding-top:20px;align-items:start}.results-bar h2{font-size:16px}.results-bar span{font-size:12px;text-align:right}.grid{grid-template-columns:1fr;gap:15px}.card-content{padding:19px}.card h3{font-size:20px}.pagination{gap:12px}.pagination button{padding:11px 13px}.foot{flex-direction:column;gap:8px}}
+</style>
+</head>
+<body>
+<header><nav><a class="brand" href="./">Türkiye Gezi<span aria-hidden="true"> ↗</span></a><a class="back" href="./">← Haritaya dön</a></nav></header>
+<main>
+<section class="hero">
+<div><p class="eyebrow">Kültür Portalı koleksiyonu</p><h1>Türkiye’nin<br>kültür durakları.</h1><p class="intro">81 ilde 3.534 yer. Antik kentlerden müzelere, vadilerden tarihi sokaklara Türkiye’nin kültür mirasını keşfet.</p></div>
+<div class="hero-visual" id="heroVisual" hidden><img id="heroImage" alt=""><a id="heroLink" class="hero-caption"><b id="heroTitle"></b><span>Kültür Portalı’nda keşfet ↗</span></a></div>
+</section>
+<form id="filters" class="filters" role="search">
+<div class="field"><label for="query">Nereyi keşfetmek istersin?</label><input id="query" type="search" placeholder="Yer adı, şehir veya adres ara…" autocomplete="off"></div>
+<div class="field"><label for="city">İl</label><select id="city"><option value="">Tüm Türkiye</option></select></div>
+<div class="field"><label for="type">Yer türü</label><select id="type"><option value="">Tüm türler</option></select></div>
+<button class="reset" type="reset">Filtreleri temizle</button>
+</form>
+<div id="quick" class="quick" aria-label="Sık kullanılan türler"></div>
+<div class="results-bar" id="resultsTop"><h2 id="resultCount" aria-live="polite"></h2><span id="resultRange"></span></div>
+<div id="cards" class="grid"></div>
+<div id="empty" class="empty" hidden><h3>Bu aramada yer bulunamadı.</h3><p>Başka bir yer adı deneyebilir veya filtreleri temizleyebilirsin.</p><button id="emptyReset" class="chip" type="button">Filtreleri temizle</button></div>
+<nav class="pagination" aria-label="Sonuç sayfaları"><button id="previous" type="button">← Önceki</button><span id="pageCount"></span><button id="next" type="button">Sonraki →</button></nav>
+<noscript><p>Arama ve yer kartlarını görüntülemek için JavaScript’i etkinleştirin. <a href="https://www.kulturportali.gov.tr/turkiye/genel/gezilecekyer">Kültür Portalı’ndaki tüm yerleri açın.</a></p></noscript>
+</main>
+<footer class="foot"><p>Kaynak · T.C. Kültür ve Turizm Bakanlığı Kültür Portalı<br>Her yerin ayrıntıları için resmî sayfasını ziyaret edebilirsin.</p><a href="https://github.com/cisey/gezi-planlayici">GitHub ↗</a></footer>
+<script id="portalData" type="application/json">{{VERI}}</script>
+<script>
+(() => {
+  const all = JSON.parse(document.getElementById('portalData').textContent);
+  const $ = id => document.getElementById(id);
+  const form = $('filters'), query = $('query'), city = $('city'), type = $('type');
+  const fold = s => String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const text = all.map(r => fold([r.ad,r.il,r.tur,r.adres].join(' ')));
+  const collator = new Intl.Collator('tr');
+  const size = 24;
+  let page = 1, filtered = [];
+  for (const [key,select] of [['il',city],['tur',type]]) {
+    [...new Set(all.map(r => r[key]))].filter(Boolean).sort(collator.compare).forEach(value => {
+      const option = document.createElement('option'); option.value = option.textContent = value; select.append(option);
+    });
+  }
+  const hero = all.find(r => r.ad.includes('Sümela') && r.resim) || all.find(r => r.resim);
+  if (hero) {
+    $('heroVisual').hidden = false;
+    $('heroImage').src = hero.resim; $('heroImage').alt = hero.ad;
+    $('heroTitle').textContent = hero.ad + ' · ' + hero.il;
+    $('heroLink').href = hero.url; $('heroLink').target = '_blank'; $('heroLink').rel = 'noopener noreferrer';
+    $('heroImage').addEventListener('error', () => { $('heroVisual').hidden = true; }, {once:true});
+  }
+  for (const name of ['Müze','Ören Yeri','Cami','Kale','Manzara-Gezi','Şelale']) {
+    if (!all.some(r => r.tur === name)) continue;
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'chip';
+    button.textContent = name; button.dataset.type = name; button.setAttribute('aria-pressed','false');
+    button.addEventListener('click', () => {type.value = type.value === name ? '' : name; page = 1; render();});
+    $('quick').append(button);
+  }
+  function render() {
+    const terms = fold(query.value).trim().split(/\s+/).filter(Boolean);
+    filtered = all.filter((r,i) => (!city.value || r.il === city.value) && (!type.value || r.tur === type.value) && terms.every(t => text[i].includes(t)));
+    const pages = Math.max(1,Math.ceil(filtered.length/size)); page = Math.min(Math.max(page,1),pages);
+    const start = (page-1)*size, rows = filtered.slice(start,start+size);
+    $('resultCount').textContent = filtered.length.toLocaleString('tr') + ' yer';
+    $('resultRange').textContent = filtered.length ? (start+1) + '–' + (start+rows.length) + ' arası gösteriliyor' : '';
+    $('cards').innerHTML = rows.map(r => {
+      const map = Number.isFinite(r.lat) && Number.isFinite(r.lon) ? 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.lat+','+r.lon) : '';
+      return '<article class="card">' + (r.resim ? '<img class="card-image" src="'+esc(r.resim)+'" alt="'+esc(r.ad)+'" loading="lazy">' : '') +
+        '<div class="card-content"><p class="location">'+esc(r.il)+'</p><h3>'+esc(r.ad)+'</h3><span class="type">'+esc(r.tur)+'</span>' +
+        (r.adres ? '<p class="address">'+esc(r.adres)+'</p>' : '') +
+        '<div class="actions"><a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">Kültür Portalı’nda oku ↗</a>' +
+        (map ? '<a href="'+esc(map)+'" target="_blank" rel="noopener noreferrer">Konum ↗</a>' : '') + '</div></div></article>';
+    }).join('');
+    $('cards').querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove(), {once:true}));
+    $('empty').hidden = filtered.length !== 0;
+    $('pageCount').textContent = page + ' / ' + pages;
+    $('previous').disabled = page === 1; $('next').disabled = page === pages;
+    document.querySelector('.pagination').hidden = filtered.length === 0;
+    $('quick').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',String(type.value === b.dataset.type)));
+    const params = new URLSearchParams();
+    if(query.value.trim())params.set('q',query.value.trim());
+    if(city.value)params.set('il',city.value);
+    if(type.value)params.set('tur',type.value);
+    if(page>1)params.set('sayfa',String(page));
+    history.replaceState(null,'',location.pathname+(params.size?'?'+params.toString():'')+location.hash);
+  }
+  form.addEventListener('submit',e=>e.preventDefault());
+  form.addEventListener('input',()=>{page=1;render();});
+  form.addEventListener('change',()=>{page=1;render();});
+  form.addEventListener('reset',()=>{query.value='';city.value='';type.value='';page=1;render();});
+  $('emptyReset').addEventListener('click',()=>form.reset());
+  for(const [id,delta] of [['previous',-1],['next',1]]) {
+    $(id).addEventListener('click',()=>{page+=delta;render();$('resultsTop').scrollIntoView({behavior:'smooth',block:'start'});});
+  }
+  const params = new URLSearchParams(location.search);
+  query.value=params.get('q')||'';
+  for(const [key,select] of [['il',city],['tur',type]]) {
+    const value=params.get(key); if(value && [...select.options].some(o=>o.value===value))select.value=value;
+  }
+  page=Math.max(1,parseInt(params.get('sayfa'),10)||1);
+  render();
+})();
+</script>
+</body>
+</html>
