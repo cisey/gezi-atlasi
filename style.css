@@ -1,4 +1,5 @@
 :root {
+  --menu-bg: #f7f6f0;
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-2: #f1f5f9;
@@ -55,7 +56,7 @@ html, body {
   width: 430px;
   max-width: 100%;
   height: 100%;
-  background: var(--surface);
+  background: var(--menu-bg);
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -93,7 +94,7 @@ html, body {
 /* Üst Kontroller */
 .app-header {
   padding: 10px 12px 6px;
-  background: var(--surface);
+  background: var(--menu-bg);
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -614,7 +615,7 @@ html, body {
   font-size: 11px;
   color: var(--text-muted);
   border-top: 1px solid var(--border);
-  background: var(--surface-2);
+  background: var(--menu-bg);
   flex-shrink: 0;
 }
 
@@ -1478,7 +1479,7 @@ html, body {
   bottom: 0;
   width: min(340px, 88vw);
   max-width: 100%;
-  background: var(--surface);
+  background: var(--menu-bg);
   box-shadow: 4px 0 28px rgba(15, 23, 42, 0.22);
   display: flex;
   flex-direction: column;
